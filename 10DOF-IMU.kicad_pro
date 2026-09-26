@@ -63,7 +63,7 @@
           "min_clearance": 0.2,
           "min_island_area": 10.0,
           "min_thickness": 0.2,
-          "pad_connection": 1,
+          "pad_connection": 2,
           "remove_islands": 0,
           "thermal_relief_gap": 0.3,
           "thermal_relief_spoke_width": 0.3
@@ -146,23 +146,23 @@
       },
       "rules": {
         "max_error": 0.005,
-        "min_clearance": 0.1,
+        "min_clearance": 0.152,
         "min_connection": 0.1,
-        "min_copper_edge_clearance": 0.3,
+        "min_copper_edge_clearance": 0.5,
         "min_groove_width": 0.0,
-        "min_hole_clearance": 0.2,
-        "min_hole_to_hole": 0.2,
+        "min_hole_clearance": 0.254,
+        "min_hole_to_hole": 0.254,
         "min_microvia_diameter": 0.2,
         "min_microvia_drill": 0.1,
         "min_resolved_spokes": 2,
         "min_silk_clearance": 0.0,
-        "min_text_height": 1.0,
-        "min_text_thickness": 0.15,
+        "min_text_height": 0.8,
+        "min_text_thickness": 0.1,
         "min_through_hole_diameter": 0.3,
-        "min_track_width": 0.1,
-        "min_via_annular_width": 0.075,
-        "min_via_diameter": 0.45,
-        "solder_mask_to_copper_clearance": 0.0,
+        "min_track_width": 0.152,
+        "min_via_annular_width": 0.15,
+        "min_via_diameter": 0.6,
+        "solder_mask_to_copper_clearance": 0.1,
         "use_height_for_length_calcs": true
       },
       "teardrop_options": [
@@ -211,8 +211,8 @@
       ],
       "track_widths": [
         0.0,
-        0.15,
         0.2,
+        0.25,
         0.3,
         0.4,
         0.5
@@ -249,12 +249,16 @@
           "drill": 0.0
         },
         {
-          "diameter": 0.45,
+          "diameter": 0.6,
           "drill": 0.3
         },
         {
-          "diameter": 0.6,
+          "diameter": 0.7,
           "drill": 0.3
+        },
+        {
+          "diameter": 0.8,
+          "drill": 0.4
         }
       ],
       "zones_allow_external_fillets": false
@@ -521,7 +525,7 @@
     "classes": [
       {
         "bus_width": 12,
-        "clearance": 0.15,
+        "clearance": 0.2,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -542,20 +546,127 @@
         "bus_width": 12,
         "clearance": 0.2,
         "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "Power",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 0,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "name": "3V3",
+        "pcb_color": "rgb(255, 140, 0)",
+        "priority": 2,
+        "schematic_color": "rgb(255, 140, 0)",
         "track_width": 0.4,
         "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3,
+        "wire_width": 10
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "GND",
+        "pcb_color": "rgb(128, 128, 128)",
+        "priority": 0,
+        "schematic_color": "rgb(128, 128, 128)",
+        "track_width": 0.4,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 10
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "I2C_3V3",
+        "pcb_color": "rgb(38, 139, 210)",
+        "priority": 4,
+        "schematic_color": "rgb(38, 139, 210)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
         "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "I2C_HOST",
+        "pcb_color": "rgb(160, 90, 210)",
+        "priority": 5,
+        "schematic_color": "rgb(160, 90, 210)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "INT",
+        "pcb_color": "rgb(46, 160, 67)",
+        "priority": 6,
+        "schematic_color": "rgb(46, 160, 67)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "MAG_CAP",
+        "pcb_color": "rgb(181, 137, 0)",
+        "priority": 3,
+        "schematic_color": "rgb(181, 137, 0)",
+        "track_width": 0.4,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 10
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "VIN",
+        "pcb_color": "rgb(220, 50, 47)",
+        "priority": 1,
+        "schematic_color": "rgb(220, 50, 47)",
+        "track_width": 0.4,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 10
       }
     ],
     "meta": {
@@ -565,16 +676,44 @@
     "netclass_assignments": null,
     "netclass_patterns": [
       {
-        "netclass": "Power",
+        "netclass": "GND",
+        "pattern": "GND"
+      },
+      {
+        "netclass": "VIN",
         "pattern": "/VIN"
       },
       {
-        "netclass": "Power",
+        "netclass": "VIN",
+        "pattern": "Net-(JP1-B)"
+      },
+      {
+        "netclass": "3V3",
         "pattern": "+3.3V"
       },
       {
-        "netclass": "Power",
-        "pattern": "GND"
+        "netclass": "MAG_CAP",
+        "pattern": "Net-(U4-CAP)"
+      },
+      {
+        "netclass": "I2C_3V3",
+        "pattern": "/SDA"
+      },
+      {
+        "netclass": "I2C_3V3",
+        "pattern": "/SCL"
+      },
+      {
+        "netclass": "I2C_HOST",
+        "pattern": "/HOST_SDA"
+      },
+      {
+        "netclass": "I2C_HOST",
+        "pattern": "/HOST_SCL"
+      },
+      {
+        "netclass": "INT",
+        "pattern": "/*_INT"
       }
     ]
   },
