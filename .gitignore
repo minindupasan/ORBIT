@@ -1,0 +1,12 @@
+# KiCad temporary / per-user files
+*.kicad_prl
+*.lck
+~*.lck
+fp-info-cache
+_autosave-*
+*-backups/
+*.bak
+
+# OS / tools
+.DS_Store
+.claude/settings.local.json
