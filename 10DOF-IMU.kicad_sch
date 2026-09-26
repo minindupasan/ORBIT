@@ -1159,6 +1159,129 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Mechanical:MountingHole_Pad"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "H"
+				(at 0 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "MountingHole_Pad"
+				(at 0 4.445 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Mounting Hole with connection"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "mounting hole"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "MountingHole*Pad*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "MountingHole_Pad_0_1"
+				(circle
+					(center 0 1.27)
+					(radius 1.27)
+					(stroke
+						(width 1.27)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "MountingHole_Pad_1_1"
+				(pin input line
+					(at 0 -2.54 90)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Regulator_Linear:TPS7A20xxxDBV"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -2738,8 +2861,20 @@
 		(uuid "24906503-b666-4145-84f7-9ff0c50b629b")
 	)
 	(rectangle
+		(start 98.298 153.416)
+		(end 130.048 181.356)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "402067fc-4935-4930-ae48-bc98ca9c8304")
+	)
+	(rectangle
 		(start 47.752 153.416)
-		(end 100.33 181.356)
+		(end 96.52 181.356)
 		(stroke
 			(width 0)
 			(type default)
@@ -2887,6 +3022,18 @@
 		)
 		(uuid "a32c81e3-faad-4d6f-9b27-95cbd4666340")
 	)
+	(text "MISCELLANEOUS"
+		(exclude_from_sim no)
+		(at 113.792 157.48 0)
+		(effects
+			(font
+				(size 2 2)
+				(thickness 0.4)
+				(bold yes)
+			)
+		)
+		(uuid "caef23d0-6f94-4b75-89f2-cbb2dae45a33")
+	)
 	(text "BMP581"
 		(exclude_from_sim no)
 		(at 93.472 113.284 0)
@@ -2980,6 +3127,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "78425308-fae7-4d32-80db-fbe7749bb141")
+	)
+	(junction
+		(at 114.3 170.18)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "79140ab9-5b39-49b2-9d74-5e700b4806c0")
 	)
 	(junction
 		(at 105.41 55.88)
@@ -3086,6 +3239,16 @@
 			(type default)
 		)
 		(uuid "030297e6-8ad8-4815-86a9-1e6cba2e9013")
+	)
+	(wire
+		(pts
+			(xy 118.11 170.18) (xy 114.3 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "053746c3-60d8-453c-8888-104c5c555053")
 	)
 	(wire
 		(pts
@@ -3229,6 +3392,16 @@
 	)
 	(wire
 		(pts
+			(xy 110.49 168.91) (xy 110.49 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2ba0df29-2df5-4dc4-9ed3-73a71288717e")
+	)
+	(wire
+		(pts
 			(xy 154.94 128.27) (xy 158.75 128.27)
 		)
 		(stroke
@@ -3306,6 +3479,16 @@
 			(type default)
 		)
 		(uuid "4bb4c53f-1ad6-4e65-8523-80601e8547cf")
+	)
+	(wire
+		(pts
+			(xy 110.49 170.18) (xy 114.3 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4bc5ab33-7857-4445-a171-02d3d8587a01")
 	)
 	(wire
 		(pts
@@ -3519,6 +3702,16 @@
 	)
 	(wire
 		(pts
+			(xy 118.11 168.91) (xy 118.11 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8dcc1946-cd19-43ef-b87c-30b91dc55ad3")
+	)
+	(wire
+		(pts
 			(xy 73.66 137.16) (xy 64.77 137.16)
 		)
 		(stroke
@@ -3576,6 +3769,16 @@
 			(type default)
 		)
 		(uuid "a6bb0f2f-a3ab-4785-bc25-cae102ef9970")
+	)
+	(wire
+		(pts
+			(xy 60.96 167.64) (xy 71.12 167.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a8150c18-dcee-4e35-81db-92e369eab181")
 	)
 	(wire
 		(pts
@@ -3966,16 +4169,6 @@
 			(justify left bottom)
 		)
 		(uuid "afc10679-40f3-484b-93af-82fc773ba5e1")
-	)
-	(label "GND"
-		(at 60.96 167.64 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "b2652224-2a4c-412d-a986-e53b4796dd9c")
 	)
 	(label "HOST_SCL"
 		(at 222.25 146.05 0)
@@ -4663,7 +4856,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm"
+		(property "Footprint" "10DOF-IMU:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm_NetTie"
 			(at 227.33 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -4876,6 +5069,86 @@
 			(project "10DOF-IMU"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "R4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole_Pad")
+		(at 118.11 166.37 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "355e9fbd-18f3-45dc-9f53-7893209f525a")
+		(property "Reference" "H2"
+			(at 120.65 163.8299 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "MountingHole_Pad"
+			(at 120.65 166.3699 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2_DIN965_Pad"
+			(at 118.11 166.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 118.11 166.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole with connection"
+			(at 118.11 166.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "506843b5-9d78-49cb-a276-85a2fa7c4199")
+		)
+		(instances
+			(project "10DOF-IMU"
+				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
+					(reference "H2")
 					(unit 1)
 				)
 			)
@@ -5926,7 +6199,7 @@
 				)
 			)
 		)
-		(property "Footprint" "QFN10_BMP581_BOS"
+		(property "Footprint" "10DOF-IMU:QFN10_BMP581_BOS"
 			(at 93.98 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -6213,6 +6486,86 @@
 			(project "10DOF-IMU"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "U2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole_Pad")
+		(at 110.49 166.37 0)
+		(mirror y)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8603312e-9cb2-460b-9c48-cc671511a642")
+		(property "Reference" "H1"
+			(at 107.95 163.8299 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "MountingHole_Pad"
+			(at 107.95 166.3699 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2_DIN965_Pad"
+			(at 110.49 166.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 110.49 166.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole with connection"
+			(at 110.49 166.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d0667997-d8c8-4032-9c58-00a9827a7cc7")
+		)
+		(instances
+			(project "10DOF-IMU"
+				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
+					(reference "H1")
 					(unit 1)
 				)
 			)
@@ -7463,6 +7816,83 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 114.3 170.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f2d06d03-bb9a-4576-93d1-7e711ba5625f")
+		(property "Reference" "#PWR024"
+			(at 114.3 176.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 114.3 173.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 114.3 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 114.3 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 114.3 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "67df21b1-35d6-4013-a444-51767cf733e6")
+		)
+		(instances
+			(project "10DOF-IMU"
+				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
+					(reference "#PWR024")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C_Small")
 		(at 229.87 76.2 0)
 		(unit 1)
@@ -7549,6 +7979,83 @@
 			(project "10DOF-IMU"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "C7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 71.12 167.64 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f8dc66c4-ffcd-4832-b214-1e27a69a2cc3")
+		(property "Reference" "#PWR023"
+			(at 77.47 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 74.93 167.64 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 71.12 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 71.12 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 71.12 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a4473281-71ea-4e48-a9e9-7540e8e8010c")
+		)
+		(instances
+			(project "10DOF-IMU"
+				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
+					(reference "#PWR023")
 					(unit 1)
 				)
 			)
