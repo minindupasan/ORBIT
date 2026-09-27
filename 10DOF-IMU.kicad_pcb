@@ -90,6 +90,7 @@
 		)
 		(capping no)
 		(filling no)
+		(zone_defaults)
 		(pcbplotparams
 			(layerselection 0x00000000_00000000_55555555_5755f5ff)
 			(plot_on_all_layers_selection 0x00000000_00000000_00000000_00000000)
@@ -3894,7 +3895,7 @@
 				(pins "1" "2" "3" "4" "5")
 			)
 		)
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -1.33 -1.33)
@@ -9068,7 +9069,7 @@
 		)
 		(polygon
 			(pts
-				(xy 152.619816 79.533935) (xy 152.681093 99.36025) (xy 126.731577 99.419768) (xy 126.670295 79.626097)
+				(xy 176.216353 68.787469) (xy 176.369551 118.354403) (xy 101.739556 118.525575) (xy 101.586384 69.052523)
 			)
 		)
 		(filled_polygon

@@ -6279,10 +6279,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
+		(in_pos_files no)
+		(dnp yes)
 		(uuid "6d36c480-47b9-4346-9ea0-ab1d53ddaef6")
 		(property "Reference" "J1"
 			(at 53.848 170.18 0)

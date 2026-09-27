@@ -574,7 +574,7 @@
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
         "name": "GND",
-        "pcb_color": "rgb(128, 128, 128)",
+        "pcb_color": "rgb(94, 94, 94)",
         "priority": 0,
         "schematic_color": "rgb(128, 128, 128)",
         "track_width": 0.4,
