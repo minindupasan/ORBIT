@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORBIT · 10-DOF IMU</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23e9ecf5' stroke-width='9'/%3E%3Ccircle cx='54' cy='14' r='6' fill='%2356e1ff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg0: #04050a;
+    --bg1: #0a0d18;
+    --panel: rgba(14, 17, 28, 0.66);
+    --panel-hi: rgba(24, 28, 44, 0.78);
+    --line: rgba(255, 255, 255, 0.07);
+    --line-hi: rgba(255, 255, 255, 0.14);
+    --text: #e9ecf5;
+    --muted: #8a91a8;
+    --faint: #5a6078;
+    --accent: #56e1ff;
+    --accent-soft: rgba(86, 225, 255, 0.14);
+    --x: #ff6b6b;
+    --y: #4ee39b;
+    --z: #5b9dff;
+    --warn: #ffb547;
+    --bad: #ff5d73;
+    --good: #4ee39b;
+    --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --r: 16px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(1200px 800px at 50% 42%, #111830 0%, rgba(10, 13, 24, 0) 60%),
+      radial-gradient(900px 600px at 85% 110%, rgba(86, 225, 255, 0.08), transparent 60%),
+      linear-gradient(180deg, var(--bg1), var(--bg0));
+    color: var(--text);
+    font: 13px/1.4 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  button { font: inherit; color: inherit; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 64px;
+    display: flex; align-items: center; gap: 16px; padding: 0 22px;
+    background: linear-gradient(180deg, rgba(4, 5, 10, 0.75), rgba(4, 5, 10, 0));
+    z-index: 5;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; color: var(--text); }
+  .brand svg { height: 20px; width: auto; display: block; }
+  .brand .sub {
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted);
+    padding-left: 12px; border-left: 1px solid var(--line-hi);
+  }
+  .spacer { flex: 1; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px;
+    border-radius: 999px; background: var(--panel); border: 1px solid var(--line);
+    backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+    color: var(--muted); font-size: 12px; white-space: nowrap;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
+  .dot.on { background: var(--good); box-shadow: 0 0 10px rgba(78, 227, 155, 0.7); }
+  .dot.warn { background: var(--warn); box-shadow: 0 0 10px rgba(255, 181, 71, 0.6); }
+  .dot.live { background: var(--accent); box-shadow: 0 0 10px rgba(86, 225, 255, 0.8); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.45; } }
+  .btn {
+    height: 34px; padding: 0 14px; border-radius: 10px; cursor: pointer;
+    background: var(--panel); border: 1px solid var(--line-hi);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    display: inline-flex; align-items: center; gap: 8px; font-weight: 500;
+    transition: background .15s, border-color .15s, transform .1s;
+  }
+  .btn:hover { background: var(--panel-hi); border-color: rgba(255, 255, 255, 0.22); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  .btn.primary {
+    background: linear-gradient(180deg, #6ee8ff, #2fc6ec); color: #031018; border-color: transparent;
+    box-shadow: 0 6px 24px -8px rgba(86, 225, 255, 0.7);
+  }
+  .btn.primary:hover { background: linear-gradient(180deg, #8af0ff, #43d2f5); }
+  .btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .btn svg { width: 15px; height: 15px; }
+
+  /* ---------- side panels ---------- */
+  .col { position: fixed; top: 76px; bottom: 92px; width: 300px; display: flex; flex-direction: column; gap: 12px; z-index: 4; }
+  .col.left { left: 20px; }
+  .col.right { right: 20px; overflow-y: auto; scrollbar-width: none; }
+  .col.right::-webkit-scrollbar { display: none; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
+    backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+    padding: 14px 16px; box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.7);
+  }
+  .card h3 {
+    margin: 0 0 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px;
+  }
+  .card h3 .tag { margin-left: auto; letter-spacing: 0.06em; font-weight: 500; color: var(--faint); text-transform: none; }
+
+  .attitude { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .att { padding: 10px 6px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.025); border: 1px solid var(--line); text-align: center; }
+  .att .lbl { font-size: 10px; letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase; }
+  .att .val { font: 600 22px/1.2 var(--mono); font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .att .val small { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .att.r .lbl { color: var(--x); } .att.p .lbl { color: var(--y); } .att.y .lbl { color: var(--z); }
+
+  .compass-wrap { display: flex; justify-content: center; padding: 4px 0 2px; }
+  #compass { width: 220px; height: 220px; }
+  .hdg-line { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; }
+  .hdg-line .big { font: 600 28px/1 var(--mono); font-variant-numeric: tabular-nums; }
+  .hdg-line .mode { font-size: 11px; color: var(--muted); }
+
+  .alt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .metric .lbl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .metric .val { font: 600 20px/1.25 var(--mono); font-variant-numeric: tabular-nums; }
+  .metric .val small { font-size: 11px; color: var(--muted); font-weight: 400; }
+  .vbar { position: relative; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.06); margin-top: 10px; overflow: hidden; }
+  .vbar i { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; background: var(--accent); border-radius: 3px; transition: left .08s linear, width .08s linear; }
+  .vbar::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: rgba(255, 255, 255, 0.3); }
+
+  .sensor .values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 8px; }
+  .sensor .v { font: 500 12px/1.2 var(--mono); font-variant-numeric: tabular-nums; color: var(--text); }
+  .sensor .v b { font-weight: 600; margin-right: 6px; }
+  .sensor .v.x b { color: var(--x); } .sensor .v.y b { color: var(--y); } .sensor .v.z b { color: var(--z); }
+  .sensor canvas { width: 100%; height: 64px; display: block; }
+  .sensor .foot { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--muted); }
+  .baro-row { display: flex; gap: 16px; margin-bottom: 8px; }
+
+  /* ---------- dock ---------- */
+  .dock {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 6;
+    display: flex; align-items: center; gap: 6px; padding: 6px;
+    background: var(--panel); border: 1px solid var(--line-hi); border-radius: 16px;
+    backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%);
+    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
+  }
+  .dock .btn { background: transparent; border-color: transparent; height: 40px; padding: 0 12px; white-space: nowrap; }
+  .dock .btn:hover { background: rgba(255, 255, 255, 0.06); }
+  .dock .btn.active { background: var(--accent-soft); border-color: rgba(86, 225, 255, 0.35); }
+  .dock .sep { width: 1px; height: 24px; background: var(--line-hi); margin: 0 4px; }
+  .dock .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
+  .dock .btn.recording { color: var(--bad); background: rgba(255, 93, 115, 0.12); }
+  .dock .btn.recording .rec-dot { animation: pulse 1s infinite; }
+
+  .chips { display: flex; gap: 8px; }
+
+  /* ---------- popover / console ---------- */
+  .pop {
+    position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%) translateY(8px);
+    width: 360px; z-index: 7; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+  }
+  .pop.open { opacity: 1; pointer-events: auto; transform: translateX(-50%); }
+  .pop .card { background: rgba(14, 17, 28, 0.92); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .row label { color: var(--text); }
+  .row .hint { color: var(--muted); font-size: 11px; }
+  select, input[type=text] {
+    background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line-hi); color: var(--text);
+    border-radius: 8px; height: 30px; padding: 0 8px; font: 12px var(--mono);
+  }
+  input[type=range] { width: 140px; accent-color: var(--accent); }
+  .switch { position: relative; width: 38px; height: 22px; border-radius: 11px; background: rgba(255, 255, 255, 0.12); cursor: pointer; transition: background .15s; flex: none; border: 0; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .switch.on { background: var(--accent); }
+  .switch.on::after { left: 19px; }
+  .btn.small { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+  .btn.danger { color: var(--bad); }
+
+  .console {
+    position: fixed; right: 20px; bottom: 84px; width: 460px; height: 300px; z-index: 7;
+    display: flex; flex-direction: column; opacity: 0; pointer-events: none; transform: translateY(8px);
+    transition: opacity .18s, transform .18s;
+  }
+  .console.open { opacity: 1; pointer-events: auto; transform: none; }
+  .console .card { flex: 1; display: flex; flex-direction: column; background: rgba(8, 10, 18, 0.94); padding: 12px; }
+  .console pre { flex: 1; margin: 0; overflow: auto; font: 11.5px/1.5 var(--mono); color: #b8bfd6; white-space: pre-wrap; user-select: text; }
+  .console pre .out { color: var(--accent); }
+  .console pre .err { color: var(--bad); }
+  .console pre .ok { color: var(--good); }
+  .console form { display: flex; gap: 8px; margin-top: 8px; }
+  .console input { flex: 1; }
+
+  /* ---------- modal ---------- */
+  .modal { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(3, 4, 8, 0.55); opacity: 0; pointer-events: none; transition: opacity .2s; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  .modal.open { opacity: 1; pointer-events: auto; }
+  .modal .card { width: 520px; padding: 24px; background: rgba(12, 15, 26, 0.95); }
+  .modal h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+  .modal p { margin: 0 0 16px; color: var(--muted); }
+  .cal-body { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: center; }
+  #cloud { width: 220px; height: 220px; }
+  .ring { position: relative; width: 120px; height: 120px; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .pct { position: absolute; inset: 0; display: grid; place-items: center; font: 600 24px var(--mono); }
+  .cal-stats { color: var(--muted); font-size: 12px; margin-top: 12px; line-height: 1.7; }
+  .cal-stats b { color: var(--text); font-family: var(--mono); font-weight: 500; }
+  .modal .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+  .steps { margin: 0 0 16px; padding-left: 18px; color: var(--muted); }
+  .steps li { margin: 2px 0; }
+
+  /* ---------- toasts ---------- */
+  .toasts { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 10; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .toast {
+    display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 12px;
+    background: rgba(14, 17, 28, 0.92); border: 1px solid var(--line-hi); box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .8);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    animation: tin .25s ease-out;
+  }
+  .toast.out { animation: tout .25s ease-in forwards; }
+  @keyframes tin { from { opacity: 0; transform: translateY(-8px); } }
+  @keyframes tout { to { opacity: 0; transform: translateY(-8px); } }
+
+  /* ---------- splash / empty ---------- */
+  #splash { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: var(--bg0); transition: opacity .6s; }
+  #splash.gone { opacity: 0; pointer-events: none; }
+  .splash-logo { position: relative; width: 300px; color: var(--text); }
+  .splash-logo svg.word { width: 100%; height: auto; display: block; }
+  .splash-orbit { position: absolute; left: -9%; top: 0%; width: 44%; height: 140%; animation: spin 2.4s linear infinite; transform-origin: 50% 50%; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty {
+    position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); z-index: 3; text-align: center;
+    color: var(--muted); transition: opacity .3s;
+  }
+  .empty.hide { opacity: 0; pointer-events: none; }
+  .empty .actions { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+  .banner { color: var(--warn); font-size: 12px; margin-top: 8px; }
+
+  @media (max-width: 1100px) {
+    .col { width: 250px; }
+    .chips { display: none; }
+    .brand .sub { display: none; }
+  }
+  @media (max-width: 820px) {
+    .col.left { display: none; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script src="board.js"></script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="orbit-logo" viewBox="0 0 1032 355">
+      <path fill="currentColor" d="M35 141.5C58.3333 117.167 87.5 105 122.5 105C139.5 105 155.333 108.333 170 115C185 121.333 198 130.167 209 141.5C220.333 152.833 229.167 166.167 235.5 181.5C241.833 196.5 245 212.667 245 230C245 247.333 241.833 263.667 235.5 279C229.5 294 221 307.167 210 318.5C199 329.833 186 338.833 171 345.5C156 351.833 139.833 355 122.5 355C104.833 355 88.5 351.833 73.5 345.5C58.8333 338.833 46 329.833 35 318.5C24 307.167 15.3333 294 9 279C3 263.667 0 247.333 0 230C0 194.667 11.6667 165.167 35 141.5ZM122.5 147C99.1667 147 80.3333 154.667 66 170C52 185.333 45 205.333 45 230C45 254.667 52 274.667 66 290C80.3333 305.333 99.1667 313 122.5 313C146.167 313 165 305.333 179 290C193 274.333 200 254.333 200 230C200 205.667 193 185.833 179 170.5C165 154.833 146.167 147 122.5 147ZM290.039 350V213.5C290.039 175.167 297.206 148.667 311.539 134C318.539 126.667 327.039 121.167 337.039 117.5C347.039 113.833 355.706 111.667 363.039 111C370.706 110.333 381.039 110 394.039 110H438.039V152H385.039C378.372 152 373.206 152.167 369.539 152.5C365.872 152.833 361.539 154 356.539 156C351.539 158 347.206 161.167 343.539 165.5C337.206 173.5 334.039 189.5 334.039 213.5V350H290.039ZM470.391 -2.28882e-05H515.391V230C515.391 256.333 522.057 276.833 535.391 291.5C549.057 305.833 567.724 313 591.391 313C616.057 313 635.391 306 649.391 292C663.391 277.667 670.391 257 670.391 230C670.391 204.333 662.724 184.167 647.391 169.5C632.391 154.5 612.557 147 587.891 147C566.891 147 548.724 153 533.391 165V120C551.724 110 571.557 105 592.891 105C628.224 105 657.391 116.5 680.391 139.5C703.724 162.167 715.391 192.333 715.391 230C715.391 269.667 703.224 300.5 678.891 322.5C654.891 344.167 624.557 355 587.891 355C552.891 355 524.557 343.667 502.891 321C481.224 298.333 470.391 268 470.391 230V-2.28882e-05ZM832.754 350H788.754V152H747.754L767.754 110H832.754V350ZM786.754 60C782.421 54.3333 780.254 48.1667 780.254 41.5C780.254 34.8333 782.421 28.8333 786.754 23.5C791.087 17.8333 797.754 15 806.754 15C815.754 15 822.421 17.8333 826.754 23.5C831.087 28.8333 833.254 34.8333 833.254 41.5C833.254 48.1667 831.087 54.3333 826.754 60C822.421 65.3333 815.754 68 806.754 68C797.754 68 791.087 65.3333 786.754 60ZM874.59 152L964.09 62.5V110H1031.59V152H964.09V255C964.09 266.667 965.923 276.333 969.59 284C973.59 291.667 979.257 297.167 986.59 300.5C993.923 303.5 1000.76 305.5 1007.09 306.5C1013.76 307.5 1021.92 308 1031.59 308V350C993.257 350 964.923 342.667 946.59 328C928.257 313.333 919.09 289 919.09 255V152H874.59Z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="splash">
+  <div class="splash-logo">
+    <svg class="word" viewBox="0 0 1032 355"><use href="#orbit-logo"/></svg>
+    <svg class="splash-orbit" viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="46" stroke="rgba(86,225,255,0.18)" stroke-width="1.2"/>
+      <circle cx="50" cy="4" r="3.2" fill="#56e1ff"/>
+    </svg>
+  </div>
+</div>
+
+<canvas id="scene"></canvas>
+
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 1032 355" aria-label="ORBIT"><use href="#orbit-logo"/></svg>
+    <span class="sub">10-DOF IMU</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="chips">
+    <span class="pill"><span class="dot" id="dICM"></span>ICM-45686</span>
+    <span class="pill"><span class="dot" id="dMMC"></span>MMC5983MA</span>
+    <span class="pill"><span class="dot" id="dBMP"></span>BMP581</span>
+    <span class="pill" id="warnChip" hidden><span class="dot warn"></span><span id="warnText"></span></span>
+  </div>
+  <span class="pill" id="linkPill"><span class="dot" id="linkDot"></span><span id="linkText">Not connected</span></span>
+  <span class="pill mono" id="ratePill" title="Frames per second from the device">— Hz</span>
+  <button class="btn" id="demoBtn" title="Simulated data, no hardware needed">Demo</button>
+  <button class="btn primary" id="connectBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0V7zM12 16v5"/></svg>
+    <span>Connect</span>
+  </button>
+</header>
+
+<aside class="col left">
+  <section class="card">
+    <h3>Attitude <span class="tag" id="fusionTag">—</span></h3>
+    <div class="attitude">
+      <div class="att r"><div class="lbl">Roll</div><div class="val" id="roll">0.0<small>°</small></div></div>
+      <div class="att p"><div class="lbl">Pitch</div><div class="val" id="pitch">0.0<small>°</small></div></div>
+      <div class="att y"><div class="lbl">Yaw</div><div class="val" id="yaw">0.0<small>°</small></div></div>
+    </div>
+  </section>
+  <section class="card">
+    <h3>Heading <span class="tag" id="hdgMode">relative</span></h3>
+    <div class="compass-wrap"><canvas id="compass" width="440" height="440"></canvas></div>
+    <div class="hdg-line"><span class="big" id="hdg">000°</span><span class="mode" id="hdgCard">N</span></div>
+  </section>
+  <section class="card">
+    <h3>Altitude <span class="tag" id="altTag">baro + accel</span></h3>
+    <div class="alt-grid">
+      <div class="metric"><div class="lbl">Relative</div><div class="val" id="altRel">+0.00<small> m</small></div></div>
+      <div class="metric"><div class="lbl">Vertical speed</div><div class="val" id="vz">+0.00<small> m/s</small></div></div>
+    </div>
+    <div class="vbar"><i id="vzBar"></i></div>
+    <div class="sensor"><div class="foot"><span id="altAbs">— m ASL (ISA)</span><button class="btn small" id="altZero">Zero</button></div></div>
+  </section>
+</aside>
+
+<aside class="col right">
+  <section class="card sensor" data-key="acc">
+    <h3>Accelerometer <span class="tag">ICM-45686 · g</span></h3>
+    <div class="values"><span class="v x"><b>X</b><span>0.000</span></span><span class="v y"><b>Y</b><span>0.000</span></span><span class="v z"><b>Z</b><span>0.000</span></span></div>
+    <canvas></canvas>
+    <div class="foot"><span>|a| <span class="mono" id="accMag">0.000</span> g</span><span class="mono" id="imuTemp">— °C</span></div>
+  </section>
+  <section class="card sensor" data-key="gyr">
+    <h3>Gyroscope <span class="tag">ICM-45686 · °/s</span></h3>
+    <div class="values"><span class="v x"><b>X</b><span>0.00</span></span><span class="v y"><b>Y</b><span>0.00</span></span><span class="v z"><b>Z</b><span>0.00</span></span></div>
+    <canvas></canvas>
+  </section>
+  <section class="card sensor" data-key="mag">
+    <h3>Magnetometer <span class="tag">MMC5983MA · µT</span></h3>
+    <div class="values"><span class="v x"><b>X</b><span>0.0</span></span><span class="v y"><b>Y</b><span>0.0</span></span><span class="v z"><b>Z</b><span>0.0</span></span></div>
+    <canvas></canvas>
+    <div class="foot"><span>|B| <span class="mono" id="magMag">0.0</span> µT</span><span id="magState">uncalibrated</span></div>
+  </section>
+  <section class="card sensor" data-key="baro">
+    <h3>Barometer <span class="tag">BMP581</span></h3>
+    <div class="baro-row">
+      <div class="metric"><div class="lbl">Pressure</div><div class="val" id="press">—<small> hPa</small></div></div>
+      <div class="metric"><div class="lbl">Temp</div><div class="val" id="baroT">—<small> °C</small></div></div>
+    </div>
+    <canvas></canvas>
+  </section>
+</aside>
+
+
+<nav class="dock">
+  <button class="btn" id="zeroBtn" title="Point the model's heading straight ahead (Z)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>Zero heading</button>
+  <button class="btn" id="gcalBtn" title="Gyro bias calibration — keep the board still">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>Calibrate gyro</button>
+  <button class="btn" id="mcalBtn" title="Compass calibration">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Calibrate compass</button>
+  <span class="sep"></span>
+  <button class="btn" id="recBtn" title="Record frames to CSV"><span class="rec-dot"></span><span id="recText">Record</span></button>
+  <button class="btn" id="viewBtn" title="Reset camera (V)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>View</button>
+  <button class="btn" id="setBtn" title="Settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Settings</button>
+  <button class="btn" id="conBtn" title="Device console (C)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l5 5-5 5M12 17h7"/></svg>Console</button>
+</nav>
+
+<div class="pop" id="settings">
+  <div class="card">
+    <h3>Settings</h3>
+    <div class="row"><div><label>Compass in fusion</label><div class="hint">9-axis with true heading</div></div><button class="switch" id="magSw"></button></div>
+    <div class="row"><div><label>Filter gain β</label><div class="hint" id="betaHint">0.040 · lower = smoother</div></div><input type="range" id="beta" min="0.01" max="0.3" step="0.005" value="0.04"></div>
+    <div class="row"><label>Output rate</label>
+      <select id="rate"><option>25</option><option>50</option><option selected>100</option><option>200</option></select></div>
+    <div class="row"><label>Gimbal rings & axes</label><button class="switch on" id="axesSw"></button></div>
+    <div class="row"><div><label>Orientation filter</label><div class="hint">re-level from scratch</div></div><button class="btn small" id="resetBtn">Reset</button></div>
+    <div class="row"><div><label>Compass calibration</label><div class="hint" id="calHint">not calibrated</div></div><button class="btn small danger" id="clearCalBtn">Forget</button></div>
+  </div>
+</div>
+
+<div class="console" id="console">
+  <div class="card">
+    <h3>Device console <span class="tag">type <span class="mono">help</span></span></h3>
+    <pre id="log"></pre>
+    <form id="cmdForm"><input type="text" id="cmd" placeholder="command…" autocomplete="off" spellcheck="false"><button class="btn small">Send</button></form>
+  </div>
+</div>
+
+<div class="modal" id="calModal">
+  <div class="card">
+    <h2>Compass calibration</h2>
+    <p id="calLead">Slowly turn the board through every orientation until the ring is full.</p>
+    <div class="cal-body">
+      <canvas id="cloud" width="440" height="440"></canvas>
+      <div>
+        <div class="ring">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,0.08)" stroke-width="8" fill="none"/>
+            <circle id="calArc" cx="60" cy="60" r="52" stroke="#56e1ff" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .3s"/>
+          </svg>
+          <div class="pct" id="calPct">0%</div>
+        </div>
+        <div class="cal-stats" id="calStats">
+          <ol class="steps"><li>Roll it on every edge</li><li>Flip it upside down</li><li>Draw slow figure-eights</li></ol>
+          samples <b id="calN">0</b>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="calCancel">Cancel</button>
+      <button class="btn primary" id="calDone" disabled>Finish &amp; save</button>
+    </div>
+  </div>
+</div>
+
+<div class="empty" id="empty">
+  <div>Connect the ORBIT board over USB, or try the demo.</div>
+  <div class="banner" id="serialBanner" hidden>Web Serial isn't available in this browser — open this page in Chrome or Edge to connect hardware.</div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const $ = (id) => document.getElementById(id);
+const AX = { x: '#ff6b6b', y: '#4ee39b', z: '#5b9dff' };
+const ST = { ICM: 1, MMC: 2, BMP: 4, MAG_FUSION: 8, GYRO_CAL: 16, MAG_CAL: 32, CAL_GYRO: 64, CAL_MAG: 128, MAG_REJECT: 256, CONVERGING: 512, ALT_FUSION: 1024 };
+
+// =====================================================================
+// State
+// =====================================================================
+const S = {
+  q: new THREE.Quaternion(), acc: [0, 0, 1], gyr: [0, 0, 0], mag: [0, 0, 0],
+  hPa: 0, baroC: 0, imuC: 0, alt: 0, vz: 0, status: 0, t: 0,
+  altZero: null, haveFrame: false, source: null,   // 'serial' | 'demo'
+  headingZero: 0, autoZeroDone: false,
+  frames: 0, fps: 0,
+  rec: null, cal: null, magCalOn: false,
+};
+
+// =====================================================================
+// 3D scene
+// =====================================================================
+const canvas = $('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 200);
+const HOME = new THREE.Vector3(4.2, 3.3, 7.4);
+camera.position.copy(HOME);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 3;
+controls.maxDistance = 16;
+controls.target.set(0, 0.1, 0);
+controls.enablePan = false;
+
+scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x0b0d16, 0.55));
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.position.set(4, 7, 5);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x56e1ff, 1.1);
+rim.position.set(-5, 2, -6);
+scene.add(rim);
+
+// earth frame (rotates with "zero heading")
+const earth = new THREE.Group();
+scene.add(earth);
+
+// stars
+{
+  const n = 1400, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const r = 40 + Math.random() * 60, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+    pos.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)], i * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9fb3ff, size: 0.12, sizeAttenuation: true, transparent: true, opacity: 0.55, depthWrite: false })));
+}
+
+// floor: radial grid + compass rose + orbit ring
+const FLOOR_Y = -1.55;
+function textSprite(txt, color, size = 0.34) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.font = '600 72px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = color; g.fillText(txt, 64, 68);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
+  s.scale.set(size, size, size);
+  return s;
+}
+{
+  const floor = new THREE.Group(); floor.position.y = FLOOR_Y; earth.add(floor);
+  const lineMat = (o) => new THREE.LineBasicMaterial({ color: 0x8aa0ff, transparent: true, opacity: o, depthWrite: false });
+  for (const [r, o] of [[1.2, 0.10], [2.2, 0.12], [3.2, 0.08], [4.4, 0.05]]) {
+    const pts = []; for (let i = 0; i <= 128; i++) { const a = i / 128 * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r)); }
+    floor.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat(o)));
+  }
+  for (let i = 0; i < 72; i++) {
+    const a = i / 72 * Math.PI * 2, long = i % 9 === 0, r0 = long ? 2.95 : 3.08;
+    floor.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(Math.cos(a) * r0, 0, Math.sin(a) * r0), new THREE.Vector3(Math.cos(a) * 3.2, 0, Math.sin(a) * 3.2)]), lineMat(long ? 0.35 : 0.14)));
+  }
+  // N/E/S/W: earth X = north → three −Z, earth Y = west → three −X
+  const lab = [['N', 0, -1, '#56e1ff'], ['E', 1, 0, '#8a91a8'], ['S', 0, 1, '#8a91a8'], ['W', -1, 0, '#8a91a8']];
+  for (const [t, x, z, c] of lab) { const s = textSprite(t, c); s.position.set(x * 3.6, 0.02, z * 3.6); floor.add(s); }
+  // glow under the board
+  const gc = document.createElement('canvas'); gc.width = gc.height = 256;
+  const gg = gc.getContext('2d'), grad = gg.createRadialGradient(128, 128, 0, 128, 128, 128);
+  grad.addColorStop(0, 'rgba(86,225,255,0.35)'); grad.addColorStop(0.4, 'rgba(86,120,255,0.10)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+  gg.fillStyle = grad; gg.fillRect(0, 0, 256, 256);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 4.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.005; floor.add(glow);
+}
+// satellites on a tilted orbit (pure decoration)
+const sats = new THREE.Group(); scene.add(sats);
+{
+  const orbit = new THREE.Group(); orbit.rotation.set(0.42, 0, 0.18); sats.add(orbit);
+  const pts = []; for (let i = 0; i <= 200; i++) { const a = i / 200 * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * 3.0, 0, Math.sin(a) * 3.0)); }
+  orbit.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x56e1ff, transparent: true, opacity: 0.16 })));
+  const sat = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 16), new THREE.MeshBasicMaterial({ color: 0x9ef0ff }));
+  sat.userData.r = 3.0; orbit.add(sat); sats.userData.sat = sat;
+}
+
+// board: model group in GLB coordinates (x = PCB x, y = up, z = PCB y)
+const board = new THREE.Group();
+earth.add(board);
+const gimbal = new THREE.Group();
+board.add(gimbal);
+{
+  const ringMat = (c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.55, depthWrite: false });
+  // ring in each body plane; normal = body axis (board X = +x, board Y = −z, board Z = +y)
+  const rings = [[AX.x, new THREE.Euler(0, Math.PI / 2, 0), 1.72], [AX.y, new THREE.Euler(0, 0, 0), 1.80], [AX.z, new THREE.Euler(Math.PI / 2, 0, 0), 1.88]];
+  for (const [c, e, r] of rings) {
+    const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.008, 8, 160), ringMat(c));
+    m.rotation.copy(e); gimbal.add(m);
+  }
+  const arrow = (dir, c, label) => {
+    const a = new THREE.ArrowHelper(dir, new THREE.Vector3(), 1.45, new THREE.Color(c), 0.14, 0.07);
+    a.line.material.transparent = true; a.line.material.opacity = 0.85;
+    gimbal.add(a);
+    const s = textSprite(label, c, 0.26); s.position.copy(dir).multiplyScalar(1.62); gimbal.add(s);
+  };
+  arrow(new THREE.Vector3(1, 0, 0), AX.x, 'X');
+  arrow(new THREE.Vector3(0, 0, -1), AX.y, 'Y');
+  arrow(new THREE.Vector3(0, 1, 0), AX.z, 'Z');
+}
+
+function placeholderBoard() {
+  const g = new THREE.Group();
+  const pcb = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.16, 1.7), new THREE.MeshStandardMaterial({ color: 0x14361f, roughness: 0.55, metalness: 0.1 }));
+  g.add(pcb);
+  const chip = (w, d, x, z, c = 0x1a1c22) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.09, d), new THREE.MeshStandardMaterial({ color: c, roughness: 0.4, metalness: 0.2 })); m.position.set(x, 0.125, z); g.add(m); };
+  chip(0.25, 0.3, 0.75, 0.0); chip(0.3, 0.3, 0.7, 0.5); chip(0.2, 0.2, 0.75, -0.55, 0xd9d9d9);
+  return g;
+}
+
+function loadBoard() {
+  return new Promise((resolve) => {
+    const b64 = window.ORBIT_BOARD_GLB;
+    if (!b64) return resolve(placeholderBoard());
+    const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    new GLTFLoader().parse(bin.buffer, '', (gltf) => {
+      const m = gltf.scene;
+      const box = new THREE.Box3().setFromObject(m);
+      const size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+      const s = 2.3 / Math.max(size.x, size.z);     // board long side → 2.3 units
+      m.position.sub(ctr);
+      const holder = new THREE.Group(); holder.add(m); holder.scale.setScalar(s);
+      m.traverse((o) => { if (o.isMesh && o.material) { o.material.envMapIntensity = 1.2; } });
+      resolve(holder);
+    }, () => resolve(placeholderBoard()));
+  });
+}
+
+// body (board) → GLB frame:   x_G = x_B, y_G = z_B, z_G = −y_B
+const DT = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1);      // Dᵀ
+// earth (X north, Y west, Z up) → three (x right, y up, z toward viewer)
+const C = new THREE.Matrix4().set(0, -1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0, 0, 0, 1);
+const tmpM = new THREE.Matrix4(), tmpR = new THREE.Matrix4();
+const shownQ = new THREE.Quaternion(), targetQ = new THREE.Quaternion();
+function boardQuat(q, out) {
+  tmpR.makeRotationFromQuaternion(q);
+  tmpM.multiplyMatrices(C, tmpR).multiply(DT);
+  return out.setFromRotationMatrix(tmpM);
+}
+function zeroHeading() {
+  boardQuat(S.q, targetQ);
+  const v = new THREE.Vector3(1, 0, 0).applyQuaternion(targetQ);     // board X in the earth group
+  if (Math.hypot(v.x, v.z) < 0.2) return toast('Hold the board flatter to zero the heading');
+  S.headingZero = Math.atan2(v.z, v.x);
+  earth.rotation.y = S.headingZero;
+  S.headingZeroDeg = headingDeg(S.q);
+}
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // shift the board slightly toward the free space between the side columns
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+// =====================================================================
+// Math helpers
+// =====================================================================
+const R2D = 180 / Math.PI;
+function euler(q) {
+  const { w, x, y, z } = q;
+  return {
+    roll: Math.atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y)) * R2D,
+    pitch: Math.asin(Math.max(-1, Math.min(1, 2 * (w * y - z * x)))) * R2D,
+    yaw: Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)) * R2D,
+  };
+}
+// compass heading of board +X (clockwise from north, degrees)
+function headingDeg(q) {
+  const v = new THREE.Vector3(1, 0, 0).applyQuaternion(q);   // earth frame (N, W, Up)
+  return ((Math.atan2(-v.y, v.x) * R2D) + 360) % 360;
+}
+const cardinal = (h) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(h / 45) % 8];
+const fmt = (v, d) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
+const fmtU = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+
+// =====================================================================
+// Charts
+// =====================================================================
+class Spark {
+  constructor(canvas, series, len = 600) {
+    this.c = canvas; this.g = canvas.getContext('2d'); this.series = series; this.len = len;
+    this.buf = series.map(() => new Float32Array(len)); this.n = 0; this.head = 0; this.lo = -1; this.hi = 1;
+  }
+  push(vals) {
+    for (let i = 0; i < vals.length; i++) this.buf[i][this.head] = vals[i];
+    this.head = (this.head + 1) % this.len; this.n = Math.min(this.n + 1, this.len);
+  }
+  draw() {
+    const c = this.c, dpr = Math.min(devicePixelRatio, 2);
+    const w = c.clientWidth, h = c.clientHeight;
+    if (c.width !== w * dpr || c.height !== h * dpr) { c.width = w * dpr; c.height = h * dpr; }
+    const g = this.g; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    if (!this.n) return;
+    let lo = Infinity, hi = -Infinity;
+    for (const b of this.buf) for (let i = 0; i < this.n; i++) { const v = b[(this.head - 1 - i + this.len) % this.len]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    const pad = Math.max((hi - lo) * 0.15, this.minSpan || 0.02);
+    lo -= pad; hi += pad;
+    this.lo += (lo - this.lo) * 0.08; this.hi += (hi - this.hi) * 0.08;
+    if (lo < this.lo) this.lo = lo; if (hi > this.hi) this.hi = hi;
+    const y = (v) => h - 2 - (v - this.lo) / (this.hi - this.lo) * (h - 4);
+    g.strokeStyle = 'rgba(255,255,255,0.06)'; g.lineWidth = 1;
+    for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(0, h * k / 4 + 0.5); g.lineTo(w, h * k / 4 + 0.5); g.stroke(); }
+    if (this.lo < 0 && this.hi > 0) { g.strokeStyle = 'rgba(255,255,255,0.16)'; g.beginPath(); g.moveTo(0, y(0) + 0.5); g.lineTo(w, y(0) + 0.5); g.stroke(); }
+    this.buf.forEach((b, s) => {
+      g.strokeStyle = this.series[s]; g.lineWidth = 1.4; g.lineJoin = 'round'; g.beginPath();
+      for (let i = 0; i < this.n; i++) {
+        const v = b[(this.head - this.n + i + this.len) % this.len];
+        const x = w - (this.n - 1 - i) * (w / (this.len - 1));
+        i ? g.lineTo(x, y(v)) : g.moveTo(x, y(v));
+      }
+      g.stroke();
+    });
+  }
+}
+const cards = Object.fromEntries([...document.querySelectorAll('.sensor[data-key]')].map((el) => [el.dataset.key, el]));
+const charts = {
+  acc: new Spark(cards.acc.querySelector('canvas'), [AX.x, AX.y, AX.z]),
+  gyr: new Spark(cards.gyr.querySelector('canvas'), [AX.x, AX.y, AX.z]),
+  mag: new Spark(cards.mag.querySelector('canvas'), [AX.x, AX.y, AX.z]),
+  baro: new Spark(cards.baro.querySelector('canvas'), ['#56e1ff'], 1500),
+};
+charts.baro.minSpan = 0.01;
+const valEls = Object.fromEntries(['acc', 'gyr', 'mag'].map((k) => [k, [...cards[k].querySelectorAll('.v span')]]));
+
+// =====================================================================
+// Compass dial
+// =====================================================================
+const cmp = $('compass'), cg = cmp.getContext('2d');
+let shownHdg = 0;
+function drawCompass(h, live) {
+  shownHdg += ((((h - shownHdg) % 360) + 540) % 360 - 180) * 0.25;
+  const W = cmp.width, c = W / 2, R = W / 2 - 18;
+  cg.clearRect(0, 0, W, W);
+  cg.save(); cg.translate(c, c);
+  const ring = cg.createRadialGradient(0, 0, R * 0.2, 0, 0, R);
+  ring.addColorStop(0, 'rgba(86,225,255,0.06)'); ring.addColorStop(1, 'rgba(86,225,255,0)');
+  cg.fillStyle = ring; cg.beginPath(); cg.arc(0, 0, R, 0, Math.PI * 2); cg.fill();
+  cg.strokeStyle = 'rgba(255,255,255,0.12)'; cg.lineWidth = 2; cg.beginPath(); cg.arc(0, 0, R, 0, Math.PI * 2); cg.stroke();
+  cg.rotate(-shownHdg * Math.PI / 180);   // card rotates, lubber line fixed at top
+  for (let d = 0; d < 360; d += 5) {
+    const a = d * Math.PI / 180, major = d % 30 === 0, l = major ? 22 : (d % 15 === 0 ? 14 : 8);
+    cg.strokeStyle = d === 0 ? '#56e1ff' : major ? 'rgba(233,236,245,0.7)' : 'rgba(233,236,245,0.22)';
+    cg.lineWidth = major ? 3 : 2;
+    cg.beginPath(); cg.moveTo(Math.sin(a) * R, -Math.cos(a) * R); cg.lineTo(Math.sin(a) * (R - l), -Math.cos(a) * (R - l)); cg.stroke();
+  }
+  cg.textAlign = 'center'; cg.textBaseline = 'middle';
+  for (const [t, d] of [['N', 0], ['E', 90], ['S', 180], ['W', 270]]) {
+    const a = d * Math.PI / 180;
+    cg.save(); cg.translate(Math.sin(a) * (R - 46), -Math.cos(a) * (R - 46)); cg.rotate(a);
+    cg.font = '600 30px Inter, system-ui, sans-serif'; cg.fillStyle = t === 'N' ? '#56e1ff' : '#c9cee0'; cg.fillText(t, 0, 0); cg.restore();
+  }
+  cg.font = '500 18px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+  cg.fillStyle = 'rgba(233,236,245,0.45)';
+  for (let d = 30; d < 360; d += 30) {
+    if (d % 90 === 0) continue;
+    const a = d * Math.PI / 180;
+    cg.save(); cg.translate(Math.sin(a) * (R - 44), -Math.cos(a) * (R - 44)); cg.rotate(a); cg.fillText(String(d), 0, 0); cg.restore();
+  }
+  cg.restore();
+  // lubber + board glyph
+  cg.save(); cg.translate(c, c);
+  cg.fillStyle = live ? '#56e1ff' : '#5a6078';
+  cg.beginPath(); cg.moveTo(0, -R - 6); cg.lineTo(-10, -R - 22); cg.lineTo(10, -R - 22); cg.closePath(); cg.fill();
+  cg.strokeStyle = 'rgba(255,255,255,0.75)'; cg.lineWidth = 2.5;
+  cg.beginPath(); cg.moveTo(0, -60); cg.lineTo(0, 60); cg.moveTo(-34, 10); cg.lineTo(0, -60); cg.lineTo(34, 10); cg.stroke();
+  cg.restore();
+}
+
+// =====================================================================
+// UI helpers
+// =====================================================================
+function toast(msg, ms = 2600, id) {
+  let el = id && document.querySelector(`.toast[data-id="${id}"]`);
+  if (!el) {
+    el = document.createElement('div'); el.className = 'toast';
+    if (id) el.dataset.id = id;
+    $('toasts').appendChild(el);
+  }
+  el.innerHTML = msg;
+  clearTimeout(el._t);
+  if (ms) el._t = setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, ms);
+  return el;
+}
+const logEl = $('log');
+function log(line, cls) {
+  const s = document.createElement('span');
+  if (cls) s.className = cls;
+  s.textContent = line + '\n';
+  logEl.appendChild(s);
+  while (logEl.childNodes.length > 400) logEl.firstChild.remove();
+  logEl.scrollTop = logEl.scrollHeight;
+}
+const setDot = (el, on, warn) => { el.className = 'dot' + (on ? (warn ? ' warn' : ' on') : ''); };
+
+// =====================================================================
+// Frame handling
+// =====================================================================
+function onFrame(f) {
+  // f: {t, q:[w,x,y,z], a, g, m, hPa, baroC, imuC, alt, vz, status}
+  S.q.set(f.q[1], f.q[2], f.q[3], f.q[0]).normalize();
+  S.acc = f.a; S.gyr = f.g; S.mag = f.m; S.hPa = f.hPa; S.baroC = f.baroC; S.imuC = f.imuC;
+  S.alt = f.alt; S.vz = f.vz; S.status = f.status; S.t = f.t;
+  S.frames++;
+  if (!S.haveFrame) { S.haveFrame = true; $('empty').classList.add('hide'); }
+  charts.acc.push(f.a); charts.gyr.push(f.g); charts.mag.push(f.m);
+  if (f.hPa > 0) {
+    if (S.altZero === null && (f.status & ST.ALT_FUSION || S.source === 'demo')) S.altZero = f.alt;
+    charts.baro.push([S.altZero === null ? 0 : f.alt - S.altZero]);
+  }
+  if (S.magCalOn) cloudPush(f.m);
+  if (S.rec) S.rec.push(f.raw);
+  // first time the filter has settled without a compass: face the board forward
+  if (!S.autoZeroDone && !(f.status & ST.CONVERGING) && !(f.status & ST.CAL_GYRO)) {
+    S.autoZeroDone = true;
+    if (!(f.status & ST.MAG_FUSION)) zeroHeading();
+  }
+}
+
+function parseLine(line) {
+  if (line.startsWith('D,')) {
+    const p = line.split(',');
+    if (p.length < 21) return;
+    const n = p.map(Number);
+    onFrame({ t: n[1], q: [n[2], n[3], n[4], n[5]], a: [n[6], n[7], n[8]], g: [n[9], n[10], n[11]], m: [n[12], n[13], n[14]],
+      hPa: n[15], baroC: n[16], imuC: n[17], alt: n[18], vz: n[19], status: n[20], raw: line.slice(2) });
+    return;
+  }
+  if (!line.startsWith('#')) return;
+  const cls = line.startsWith('#ERR') || line.includes(',FAIL') ? 'err' : line.startsWith('#OK') || line.includes(',DONE') ? 'ok' : '';
+  if (!line.startsWith('#MAGCAL,PROGRESS')) log(line, cls);
+  const p = line.slice(1).split(',');
+  switch (p[0]) {
+    case 'ORBIT': {
+      const kv = Object.fromEntries(p.slice(1).map((s) => s.split('=')));
+      S.info = kv;
+      $('magSw').classList.toggle('on', kv.mag === 'on');
+      if (kv.beta) { $('beta').value = kv.beta; $('betaHint').textContent = `${(+kv.beta).toFixed(3)} · lower = smoother`; }
+      if (kv.rate) $('rate').value = kv.rate;
+      $('calHint').textContent = kv.magcal === '1' ? `map ${kv.map} · ${(+kv.field).toFixed(1)} µT` : 'not calibrated';
+      toast(`Connected · firmware ${kv.fw}`);
+      break;
+    }
+    case 'GYROCAL':
+      if (p[1] === 'START') toast('Calibrating gyro — keep the board still…', 0, 'gcal');
+      else if (p[1] === 'MOVING') toast('Board is moving — hold it still…', 0, 'gcal');
+      else if (p[1] === 'DONE') toast(`Gyro calibrated · bias ${(+p[2]).toFixed(2)}, ${(+p[3]).toFixed(2)}, ${(+p[4]).toFixed(2)} °/s`, 3200, 'gcal');
+      break;
+    case 'MAGCAL':
+      if (p[1] === 'START') openCal();
+      else if (p[1] === 'PROGRESS') calProgress(+p[2], +p[3]);
+      else if (p[1] === 'DONE') calDone(p);
+      else if (p[1] === 'FAIL') calFail(p.slice(2).join(','));
+      else if (p[1] === 'CANCELLED') closeCal();
+      break;
+    case 'WARN': toast('⚠︎ ' + p.slice(1).join(','), 4000); break;
+    case 'ERR': toast(p.slice(1).join(','), 3000); break;
+  }
+}
+
+// =====================================================================
+// Web Serial link
+// =====================================================================
+class Link {
+  constructor() { this.port = null; this.q = Promise.resolve(); }
+  async open() {
+    this.port = await navigator.serial.requestPort();
+    await this.port.open({ baudRate: 115200, bufferSize: 1 << 16 });
+    try { await this.port.setSignals({ dataTerminalReady: true, requestToSend: true }); } catch {}
+    this.readLoop();
+  }
+  async readLoop() {
+    const dec = new TextDecoderStream();
+    this.piped = this.port.readable.pipeTo(dec.writable).catch(() => {});
+    this.reader = dec.readable.getReader();
+    let buf = '';
+    try {
+      for (;;) {
+        const { value, done } = await this.reader.read();
+        if (done) break;
+        buf += value;
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+          if (line) parseLine(line);
+        }
+        if (buf.length > 8192) buf = '';
+      }
+    } catch (e) { /* device unplugged */ }
+    finally { try { this.reader.releaseLock(); } catch {} }
+    this.onClose?.();
+  }
+  send(cmd) {
+    if (!this.port?.writable) return;
+    log('› ' + cmd, 'out');
+    this.q = this.q.then(async () => {
+      const w = this.port.writable.getWriter();
+      try { await w.write(new TextEncoder().encode(cmd + '\n')); } finally { w.releaseLock(); }
+    }).catch(() => {});
+  }
+  async close() {
+    try { await this.reader?.cancel(); } catch {}
+    try { await this.piped; } catch {}
+    try { await this.port?.close(); } catch {}
+    this.port = null;
+  }
+}
+const link = new Link();
+const hasSerial = 'serial' in navigator;
+if (!hasSerial) $('serialBanner').hidden = false;
+
+function send(cmd) {
+  if (S.source === 'serial') link.send(cmd);
+  else if (S.source === 'demo') demo.command(cmd);
+  else toast('Connect the board first');
+}
+
+function setLink(state, text) {
+  $('linkText').textContent = text;
+  $('linkDot').className = 'dot' + (state === 'live' ? ' live' : state === 'demo' ? ' on' : '');
+  $('connectBtn').querySelector('span').textContent = state === 'live' ? 'Disconnect' : 'Connect';
+  $('demoBtn').classList.toggle('active', state === 'demo');
+}
+
+$('connectBtn').onclick = async () => {
+  if (S.source === 'serial') { await link.close(); return; }
+  if (!hasSerial) return toast('Web Serial needs Chrome or Edge');
+  try {
+    stopDemo();
+    await link.open();
+    S.source = 'serial'; resetSession();
+    setLink('live', 'ORBIT · USB');
+    link.onClose = () => { if (S.source === 'serial') { S.source = null; setLink('off', 'Disconnected'); toast('Device disconnected'); } };
+    setTimeout(() => link.send('info'), 300);
+  } catch (e) {
+    if (e.name !== 'NotFoundError') toast('Could not open port: ' + e.message, 4000);
+  }
+};
+
+function resetSession() {
+  S.haveFrame = false; S.autoZeroDone = false; S.altZero = null; S.frames = 0;
+  S.headingZero = 0; earth.rotation.y = 0;
+}
+
+// =====================================================================
+// Demo source (simulated board in your hand)
+// =====================================================================
+const demo = (() => {
+  let timer = null, t0 = 0, last = null, mcal = null, prevQ = new THREE.Quaternion(), alt = 0;
+  const qE = new THREE.Quaternion(), tmp = new THREE.Quaternion();
+  const field = new THREE.Vector3(Math.cos(0.06) * 40, 0, -Math.sin(0.06) * 40);   // µT, north + slightly down
+  const status = () => ST.ICM | ST.MMC | ST.BMP | ST.GYRO_CAL | ST.MAG_CAL | ST.MAG_FUSION | ST.ALT_FUSION | (mcal ? ST.CAL_MAG : 0);
+  function step() {
+    const t = (performance.now() - t0) / 1000, dt = last === null ? 0.01 : t - last; last = t;
+    const k = Math.min(1, t / 2);   // ease in
+    const roll = k * (0.55 * Math.sin(t * 0.71) + 0.12 * Math.sin(t * 2.3));
+    const pitch = k * (0.38 * Math.sin(t * 0.53 + 1) + 0.08 * Math.sin(t * 1.7));
+    const yaw = 0.9 * Math.sin(t * 0.19) + 0.35;
+    qE.setFromEuler(new THREE.Euler(roll, pitch, yaw, 'ZYX'));   // board → earth
+    const inv = qE.clone().invert();
+    const a = new THREE.Vector3(0, 0, 1).applyQuaternion(inv);
+    const m = field.clone().applyQuaternion(inv);
+    if (last === t && prevQ.w === 1 && !prevQ.x) prevQ.copy(qE);   // first sample: no rotation yet
+    tmp.copy(prevQ).invert().multiply(qE); prevQ.copy(qE);
+    const ang = 2 * Math.acos(Math.min(1, Math.abs(tmp.w))), s = Math.sqrt(Math.max(1e-9, 1 - tmp.w * tmp.w)) * Math.sign(tmp.w || 1);
+    const w = dt > 0 ? [tmp.x / s * ang / dt * R2D, tmp.y / s * ang / dt * R2D, tmp.z / s * ang / dt * R2D] : [0, 0, 0];
+    const nz = (k) => (Math.random() - 0.5) * k;
+    alt = 0.35 * Math.sin(t * 0.25) + 0.1 * Math.sin(t * 0.9);
+    const vz = 0.35 * 0.25 * Math.cos(t * 0.25) + 0.09 * Math.cos(t * 0.9);
+    const hPa = 1010.37 - alt * 0.12;
+    if (mcal) mcal.n += 3;
+    const f = { t: Math.round(t * 1000), q: [qE.w, qE.x, qE.y, qE.z], a: [a.x + nz(0.01), a.y + nz(0.01), a.z + nz(0.01)],
+      g: w.map((v) => v + nz(0.3)), m: [m.x + nz(0.4), m.y + nz(0.4), m.z + nz(0.4)], hPa, baroC: 32.4, imuC: 34.1,
+      alt: 18.2 + alt, vz, status: status() };
+    f.raw = [f.t, ...f.q, ...f.a, ...f.g, ...f.m, f.hPa, f.baroC, f.imuC, f.alt, f.vz, f.status].map((v) => +(+v).toFixed(5)).join(',');
+    onFrame(f);
+    if (mcal && performance.now() - mcal.last > 400) {
+      mcal.last = performance.now();
+      const cov = Math.min(100, Math.round(mcal.n / 9));
+      parseLine(`#MAGCAL,PROGRESS,${Math.min(1000, mcal.n)},${cov}`);
+    }
+  }
+  return {
+    start() { t0 = performance.now(); last = null; prevQ.identity(); timer = setInterval(step, 10); parseLine('#ORBIT,fw=demo,icm=1,mmc=1,bmp=1,rate=100,mag=on,magcal=1,map=+X+Y+Z,field=40.0,beta=0.040'); },
+    stop() { clearInterval(timer); timer = null; mcal = null; },
+    get on() { return !!timer; },
+    command(cmd) {
+      log('› ' + cmd, 'out');
+      const c = cmd.split(' ')[0];
+      if (c === 'gcal') { parseLine('#GYROCAL,START'); setTimeout(() => parseLine('#GYROCAL,DONE,0.412,-0.188,0.061'), 2000); }
+      else if (c === 'mcal') { mcal = { n: 0, last: 0 }; parseLine('#MAGCAL,START'); }
+      else if (c === 'mstop') { mcal = null; parseLine('#MAGCAL,DONE,-6.12,24.80,-13.40,1.0214,0.9872,0.9921,+X+Y+Z,40.1,3.4,38.6,0.84'); }
+      else if (c === 'mcancel') { mcal = null; parseLine('#MAGCAL,CANCELLED'); }
+      else if (c === 'help') parseLine('#HELP demo mode simulates the board; connect hardware for the full command set');
+      else parseLine('#OK,' + cmd);
+    },
+  };
+})();
+function stopDemo() { if (demo.on) { demo.stop(); if (S.source === 'demo') { S.source = null; setLink('off', 'Not connected'); } } }
+$('demoBtn').onclick = async () => {
+  if (demo.on) { stopDemo(); return; }
+  if (S.source === 'serial') await link.close();
+  S.source = 'demo'; resetSession(); demo.start(); setLink('demo', 'Demo · simulated');
+};
+
+// =====================================================================
+// Compass calibration modal + point cloud
+// =====================================================================
+const cloud = $('cloud'), cl = cloud.getContext('2d');
+let cloudPts = [], cloudRot = 0;
+function cloudPush(m) {
+  const last = cloudPts[cloudPts.length - 1];
+  if (last && Math.abs(last[0] - m[0]) + Math.abs(last[1] - m[1]) + Math.abs(last[2] - m[2]) < 1.2) return;
+  cloudPts.push(m.slice());
+  if (cloudPts.length > 1500) cloudPts.shift();
+}
+function drawCloud() {
+  const W = cloud.width, c = W / 2;
+  cl.clearRect(0, 0, W, W);
+  cloudRot += 0.006;
+  let cx = 0, cy = 0, cz = 0;
+  for (const p of cloudPts) { cx += p[0]; cy += p[1]; cz += p[2]; }
+  const n = Math.max(1, cloudPts.length); cx /= n; cy /= n; cz /= n;
+  let r = 1; for (const p of cloudPts) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cy, p[2] - cz));
+  const sc = (c - 24) / r, ca = Math.cos(cloudRot), sa = Math.sin(cloudRot), tilt = 0.45, ct = Math.cos(tilt), st = Math.sin(tilt);
+  // wire sphere
+  cl.strokeStyle = 'rgba(138,160,255,0.12)'; cl.lineWidth = 1.5;
+  cl.beginPath(); cl.arc(c, c, c - 24, 0, Math.PI * 2); cl.stroke();
+  cl.beginPath(); cl.ellipse(c, c, c - 24, (c - 24) * st, 0, 0, Math.PI * 2); cl.stroke();
+  const proj = cloudPts.map((p) => {
+    let x = (p[0] - cx) * sc, y = (p[1] - cy) * sc, z = (p[2] - cz) * sc;
+    [x, y] = [x * ca - y * sa, x * sa + y * ca];
+    [y, z] = [y * ct - z * st, y * st + z * ct];
+    return [x, z, y];
+  }).sort((a, b) => a[2] - b[2]);
+  for (const [x, y, d] of proj) {
+    const depth = (d / (c - 24) + 1) / 2;
+    cl.fillStyle = `rgba(${Math.round(86 + 100 * (1 - depth))},${Math.round(160 + 65 * depth)},255,${0.25 + 0.65 * depth})`;
+    cl.beginPath(); cl.arc(c + x, c - y, 2.2 + 1.6 * depth, 0, Math.PI * 2); cl.fill();
+  }
+}
+function openCal() {
+  cloudPts = []; S.magCalOn = true;
+  $('calLead').textContent = 'Slowly turn the board through every orientation until the ring is full.';
+  $('calStats').innerHTML = '<ol class="steps"><li>Roll it on every edge</li><li>Flip it upside down</li><li>Draw slow figure-eights</li></ol>samples <b id="calN">0</b>';
+  calProgress(0, 0);
+  $('calDone').disabled = true; $('calDone').textContent = 'Finish & save'; $('calDone').dataset.mode = 'stop';
+  $('calCancel').hidden = false;
+  $('calModal').classList.add('open');
+}
+function closeCal() { S.magCalOn = false; $('calModal').classList.remove('open'); }
+function calProgress(n, cov) {
+  $('calPct').textContent = cov + '%';
+  $('calArc').style.strokeDashoffset = 326.7 * (1 - cov / 100);
+  const el = $('calN'); if (el) el.textContent = n;
+  $('calDone').disabled = cov < 60 && n < 600;
+}
+function calDone(p) {
+  S.magCalOn = false;
+  const [ox, oy, oz, sx, sy, sz, map, field, dip, conf, spread] = p.slice(2);
+  $('calLead').textContent = 'Saved to the board. Heading now uses the compass.';
+  $('calStats').innerHTML = `field <b>${field} µT</b> · dip <b>${dip}°</b><br>hard iron <b>${ox}, ${oy}, ${oz}</b> µT<br>soft iron <b>${(+sx).toFixed(3)}, ${(+sy).toFixed(3)}, ${(+sz).toFixed(3)}</b><br>axis map <b>${map}</b> · confidence <b>${(+conf).toFixed(1)}×</b><br>gravity–field spread <b>${spread}°</b>`;
+  $('calPct').textContent = '✓'; $('calArc').style.strokeDashoffset = 0;
+  $('calDone').disabled = false; $('calDone').textContent = 'Done'; $('calDone').dataset.mode = 'close';
+  $('calCancel').hidden = true;
+  $('calHint').textContent = `map ${map} · ${(+field).toFixed(1)} µT`;
+  S.autoZeroDone = true;
+}
+function calFail(reason) {
+  S.magCalOn = false;
+  $('calLead').textContent = 'Calibration failed: ' + reason;
+  $('calDone').disabled = false; $('calDone').textContent = 'Try again'; $('calDone').dataset.mode = 'retry';
+}
+$('mcalBtn').onclick = () => send('mcal');
+$('calCancel').onclick = () => { send('mcancel'); closeCal(); };
+$('calDone').onclick = () => {
+  const m = $('calDone').dataset.mode;
+  if (m === 'stop') send('mstop');
+  else if (m === 'retry') send('mcal');
+  else closeCal();
+};
+
+// =====================================================================
+// Dock / settings / console
+// =====================================================================
+$('zeroBtn').onclick = zeroHeading;
+$('gcalBtn').onclick = () => send('gcal');
+$('viewBtn').onclick = () => { camera.position.copy(HOME); controls.target.set(0, 0.1, 0); };
+$('altZero').onclick = () => { S.altZero = S.alt; };
+const togglePop = (id, btn) => { const open = !$(id).classList.contains('open'); for (const p of ['settings', 'console']) $(p).classList.remove('open'); for (const b of ['setBtn', 'conBtn']) $(b).classList.remove('active'); if (open) { $(id).classList.add('open'); $(btn).classList.add('active'); } };
+$('setBtn').onclick = () => togglePop('settings', 'setBtn');
+$('conBtn').onclick = () => { togglePop('console', 'conBtn'); if ($('console').classList.contains('open')) $('cmd').focus(); };
+$('magSw').onclick = () => { const on = !$('magSw').classList.contains('on'); $('magSw').classList.toggle('on', on); send('mag ' + (on ? 1 : 0)); };
+$('axesSw').onclick = () => { const on = !$('axesSw').classList.contains('on'); $('axesSw').classList.toggle('on', on); gimbal.visible = on; };
+let betaT;
+$('beta').oninput = (e) => { const v = (+e.target.value).toFixed(3); $('betaHint').textContent = `${v} · lower = smoother`; clearTimeout(betaT); betaT = setTimeout(() => send('beta ' + v), 250); };
+$('rate').onchange = (e) => send('rate ' + e.target.value);
+$('resetBtn').onclick = () => { send('reset'); S.autoZeroDone = false; };
+$('clearCalBtn').onclick = () => { if (confirm('Forget the compass calibration stored on the board?')) send('clearcal'); };
+$('cmdForm').onsubmit = (e) => { e.preventDefault(); const v = $('cmd').value.trim(); if (v) send(v); $('cmd').value = ''; };
+$('recBtn').onclick = () => {
+  if (!S.rec) {
+    if (!S.source) return toast('Connect the board first');
+    S.rec = []; S.recStart = performance.now();
+    $('recBtn').classList.add('recording');
+    return;
+  }
+  const rows = S.rec; S.rec = null;
+  $('recBtn').classList.remove('recording'); $('recText').textContent = 'Record';
+  const csv = 't_ms,qw,qx,qy,qz,ax_g,ay_g,az_g,gx_dps,gy_dps,gz_dps,mx_uT,my_uT,mz_uT,p_hPa,baro_C,imu_C,alt_m,vz_ms,status\n' + rows.join('\n') + '\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = `orbit-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast(`Saved ${rows.length} frames`);
+};
+addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'z' || e.key === 'Z') zeroHeading();
+  if (e.key === 'v' || e.key === 'V') $('viewBtn').click();
+  if (e.key === 'c' || e.key === 'C') $('conBtn').click();
+  if (e.key === 'Escape') { for (const p of ['settings', 'console']) $(p).classList.remove('open'); for (const b of ['setBtn', 'conBtn']) $(b).classList.remove('active'); }
+});
+
+// =====================================================================
+// Render loop
+// =====================================================================
+let lastUi = 0, lastFps = performance.now();
+function updateUi(now) {
+  const st = S.status, live = !!S.source && S.haveFrame;
+  const e = euler(S.q);
+  $('roll').innerHTML = `${fmtU(e.roll, 1)}<small>°</small>`;
+  $('pitch').innerHTML = `${fmtU(e.pitch, 1)}<small>°</small>`;
+  $('yaw').innerHTML = `${fmtU(e.yaw, 1)}<small>°</small>`;
+  const magOn = !!(st & ST.MAG_FUSION);
+  $('fusionTag').textContent = !live ? '—' : st & ST.CONVERGING ? 'settling…' : magOn ? '9-axis + baro' : '6-axis + baro';
+  let h = headingDeg(S.q);
+  if (!magOn) h = (h - (S.headingZeroDeg || 0) + 360) % 360;
+  $('hdg').textContent = String(Math.round(h) % 360).padStart(3, '0') + '°';
+  $('hdgCard').textContent = cardinal(h);
+  $('hdgMode').textContent = magOn ? 'magnetic' : 'relative · gyro';
+  drawCompass(h, live);
+
+  const [ax, ay, az] = S.acc, [gx, gy, gz] = S.gyr, [mx, my, mz] = S.mag;
+  [ax, ay, az].forEach((v, i) => valEls.acc[i].textContent = fmt(v, 3));
+  [gx, gy, gz].forEach((v, i) => valEls.gyr[i].textContent = fmt(v, 1));
+  [mx, my, mz].forEach((v, i) => valEls.mag[i].textContent = fmt(v, 1));
+  $('accMag').textContent = Math.hypot(ax, ay, az).toFixed(3);
+  $('magMag').textContent = Math.hypot(mx, my, mz).toFixed(1);
+  $('imuTemp').textContent = live ? `${S.imuC.toFixed(1)} °C` : '— °C';
+  $('magState').textContent = st & ST.MAG_REJECT ? 'disturbed — ignored' : st & ST.MAG_CAL ? (magOn ? 'calibrated · fused' : 'calibrated · off') : 'uncalibrated';
+  $('magState').style.color = st & ST.MAG_REJECT ? 'var(--warn)' : '';
+  if (S.hPa > 0) {
+    $('press').innerHTML = `${S.hPa.toFixed(2)}<small> hPa</small>`;
+    $('baroT').innerHTML = `${S.baroC.toFixed(1)}<small> °C</small>`;
+    const rel = S.altZero === null ? 0 : S.alt - S.altZero;
+    $('altRel').innerHTML = `${fmt(rel, 2)}<small> m</small>`;
+    $('vz').innerHTML = `${fmt(S.vz, 2)}<small> m/s</small>`;
+    $('altAbs').textContent = `${S.alt.toFixed(1)} m ASL (ISA)`;
+    const v = Math.max(-1, Math.min(1, S.vz / 1.5));
+    const bar = $('vzBar'); bar.style.left = (v < 0 ? 50 + v * 50 : 50) + '%'; bar.style.width = Math.abs(v) * 50 + '%';
+    bar.style.background = v < 0 ? 'var(--x)' : 'var(--y)';
+  }
+  $('altTag').textContent = st & ST.ALT_FUSION ? 'baro + accel · Kalman' : live ? 'baro only' : 'baro + accel';
+  setDot($('dICM'), live && st & ST.ICM, live && !(st & ST.GYRO_CAL));
+  setDot($('dMMC'), live && st & ST.MMC, live && !(st & ST.MAG_CAL));
+  setDot($('dBMP'), live && st & ST.BMP);
+  const warn = !live ? '' : st & ST.CAL_GYRO ? 'Calibrating gyro — hold still' : st & ST.MAG_REJECT ? 'Magnetic disturbance' : !(st & ST.MAG_CAL) && st & ST.MMC ? 'Compass not calibrated' : '';
+  $('warnChip').hidden = !warn; $('warnText').textContent = warn;
+  if (S.rec) $('recText').textContent = `${((now - S.recStart) / 1000).toFixed(0)} s · ${S.rec.length}`;
+}
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  controls.update();
+  if (S.haveFrame) {
+    boardQuat(S.q, targetQ);
+    shownQ.slerp(targetQ, 0.45);
+    board.quaternion.copy(shownQ);
+  } else {
+    // idle: slow showcase spin
+    const t = now / 1000;
+    targetQ.setFromEuler(new THREE.Euler(0.25 * Math.sin(t * 0.6), t * 0.25, 0.18 * Math.sin(t * 0.45)));
+    shownQ.slerp(targetQ, 0.08);
+    board.quaternion.copy(shownQ);
+  }
+  const sat = sats.userData.sat, a = now / 2600;
+  sat.position.set(Math.cos(a) * 3, 0, Math.sin(a) * 3);
+  if (now - lastFps > 1000) { S.fps = S.frames * 1000 / (now - lastFps); S.frames = 0; lastFps = now; $('ratePill').textContent = S.source ? `${Math.round(S.fps)} Hz` : '— Hz'; }
+  if (now - lastUi > 33) { lastUi = now; updateUi(now); for (const c of Object.values(charts)) c.draw(); }
+  if (S.magCalOn) drawCloud();
+  renderer.render(scene, camera);
+}
+
+loadBoard().then((m) => {
+  board.add(m);
+  requestAnimationFrame(animate);
+  setTimeout(() => $('splash').classList.add('gone'), 350);
+});
+</script>
+</body>
+</html>

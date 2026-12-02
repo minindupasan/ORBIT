@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.codegen-test/
+*.o
+__pycache__/
