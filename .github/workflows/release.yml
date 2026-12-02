@@ -1,0 +1,74 @@
+name: Release
+
+# Push a tag like v1.0.1 to build installers for every platform and attach them
+# to a draft GitHub Release. Review the draft, then click Publish.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest        # Apple Silicon .dmg
+            args: --target aarch64-apple-darwin
+            rust-targets: aarch64-apple-darwin
+          - os: macos-latest        # Intel .dmg
+            args: --target x86_64-apple-darwin
+            rust-targets: x86_64-apple-darwin
+          - os: ubuntu-22.04        # .deb, .rpm, .AppImage
+            args: ''
+            rust-targets: ''
+          - os: windows-latest      # .exe (NSIS) and .msi
+            args: ''
+            rust-targets: ''
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux system dependencies
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libudev-dev
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: studio/pnpm-lock.yaml
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-targets }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: studio/src-tauri
+
+      - run: pnpm install --frozen-lockfile
+        working-directory: studio
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Optional code signing: add these repository secrets to remove OS warnings.
+          # macOS:   APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
+          #          APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID
+          # Windows: see https://v2.tauri.app/distribute/sign/windows/
+        with:
+          projectPath: studio
+          tagName: ${{ github.ref_name }}
+          releaseName: ORBIT Studio ${{ github.ref_name }}
+          releaseBody: See the assets below to download ORBIT Studio for your platform.
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
