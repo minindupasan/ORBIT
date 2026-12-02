@@ -6,7 +6,7 @@ BMP581 barometer on one I²C bus.
 | Folder | What is in it |
 | --- | --- |
 | [`pcb/`](pcb) | KiCad project (schematic, layout, JLCPCB design rules), project symbol/footprint/3D libraries, BOM, datasheets |
-| [`firmware/`](firmware) | STM32F407 Arduino firmware (sensor fusion + altitude Kalman + serial protocol) and the bring-up sketch. Published separately as the public `ORBIT-firmware` repo |
+| [`firmware/`](firmware) | STM32F407 Arduino firmware (sensor fusion + altitude Kalman + serial protocol) and the bring-up sketch. Published separately as the public [`ORBIT-firmware`](https://github.com/minindupasan/ORBIT-firmware) repo with `scripts/publish-firmware.sh` |
 | [`studio/`](studio) | ORBIT Studio desktop app (Tauri + React): live 3D orientation, data plots, walking odometry, device calibration and the C / C++ / Arduino / Python code builder |
 | [`visualizer/`](visualizer) | The original single-page web visualizer (superseded by Studio) |
 
