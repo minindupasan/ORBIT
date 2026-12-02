@@ -11,17 +11,17 @@ Designators are provisional until the schematic is drawn.
 | U2 | 1 | MMC5983MA | 3-axis magnetometer | LGA-16 3×3 mm | C404329 |
 | U3 | 1 | BMP581 | Barometric pressure sensor | LGA-10 2×2 mm | C5362283 |
 | U4 | 1 | TPS7A2033PDBVR | 3.3 V 300 mA low-noise LDO | SOT-23-5 | C2862740 |
-| Q1, Q2 | 2 | BSS138 (onsemi) | N-MOSFET, I²C level shifter (SDA, SCL) | SOT-23 | C52895 |
+| Q1, Q2 | 2 | BSS138LT1G (onsemi) | N-MOSFET, I²C level shifter (SDA, SCL) | SOT-23 | C82045 |
 | D1 | 1 | KT-0603R | Red power LED | 0603 | C2286 |
 
 ## Passives
 
 | Ref | Qty | Value | Purpose | Package | LCSC |
 |---|---|---|---|---|---|
-| C1 | 1 | 1 µF 25 V X5R | LDO input (TPS7A20: CIN 1 µF) | 0402 | C52923 |
-| C2 | 1 | 1 µF 25 V X5R | LDO output (TPS7A20: COUT ≥ 1 µF) | 0402 | C52923 |
+| C1 | 1 | 1 µF 25 V X7R | LDO input (TPS7A20: CIN 1 µF) | 0603 | C29936 |
+| C2 | 1 | 1 µF 25 V X7R | LDO output (TPS7A20: COUT ≥ 1 µF) | 0603 | C29936 |
 | C3, C4 | 2 | 100 nF 16 V X7R | ICM-45686 VDD, VDDIO (datasheet Table 11: 0.1 µF X7R each) | 0402 | C1525 |
-| C5 | 1 | 1 µF 25 V X5R | MMC5983MA VDD/VDDIO (datasheet typical circuit) | 0402 | C52923 |
+| C5 | 1 | 1 µF 25 V X7R | MMC5983MA VDD/VDDIO (datasheet typical circuit) | 0603 | C29936 |
 | C6 | 1 | 22 µF 25 V X5R | MMC5983MA CAP pin, SET/RESET (min 10 µF low ESR; 22 µF keeps ≥10 µF after DC-bias derating) | 0805 | C45783 |
 | C7, C8 | 2 | 100 nF 16 V X7R | BMP581 VDD, VDDIO | 0402 | C1525 |
 | R1, R2 | 2 | 10 kΩ 1% | I²C pull-ups, 3.3 V sensor side (always fitted; ICM-45686 Fig. 9 example value) | 0402 | C25744 |
