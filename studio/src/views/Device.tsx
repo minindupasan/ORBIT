@@ -3,6 +3,7 @@ import { Icon, Label, Range, Rule, SectionHead, Switch, fix } from '../component
 import { device, useDevice } from '../device/device.ts';
 import { ink, sig } from '../theme.ts';
 import { ST } from '../device/protocol.ts';
+import { MAG_STAGES, binsDone } from '../device/magstages.ts';
 
 export function DeviceView() {
   const link = useDevice(s => s.link);
@@ -55,7 +56,7 @@ export function DeviceView() {
               <div className="card-head">{Icon.compass}<span style={{ fontWeight: 500 }}>Compass</span>
                 <span className={`tag${status & ST.MAG_CAL ? ' solid' : ''}`} style={{ marginLeft: 'auto' }}>{status & ST.MAG_CAL ? 'calibrated' : 'not calibrated'}</span></div>
               <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <p className="muted small" style={{ margin: 0 }}>Away from laptops, steel desks and magnets, slowly rotate the board through every orientation — like painting the inside of a sphere. Corrects hard- and soft-iron distortion and detects the sensor's axis orientation automatically.</p>
+                <p className="muted small" style={{ margin: 0 }}>Away from laptops, steel desks and magnets, turn the board about one axis at a time in three guided stages, moving on when you're ready. Corrects hard- and soft-iron distortion and detects the sensor's axis orientation automatically.</p>
                 {last && (
                   <dl className="kv" style={{ margin: 0 }}>
                     <dt>Offset</dt><dd>{last.off.map(v => fix(v, 2)).join(', ')} µT</dd>
@@ -163,8 +164,7 @@ function MagCalModal() {
         g.beginPath(); g.arc(cx, cy, 105, 0, Math.PI * 2); g.stroke();
         g.fillStyle = ink(.5); g.font = '12px "Hanken Grotesk", sans-serif'; g.textAlign = 'left'; g.fillText(name, cx - 110, 250);
         g.fillStyle = sig(.7);
-        const from = Math.max(0, pts.length - 2500);
-        for (let i = from; i < pts.length; i++) g.fillRect(cx + pts[i][a] * s - 1, cy - pts[i][b] * s - 1, 2, 2);
+        for (let i = 0; i < pts.length; i++) g.fillRect(cx + pts[i][a] * s - 1, cy - pts[i][b] * s - 1, 2, 2);
       });
     };
     raf = requestAnimationFrame(draw);
@@ -178,12 +178,8 @@ function MagCalModal() {
         <div className="card-head"><Label>Compass calibration</Label>
           <span className="tag" style={{ marginLeft: 'auto' }}>{mag.phase === 'running' ? `${mag.n} samples` : mag.phase}</span></div>
         <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {mag.phase === 'running' && <p className="muted small" style={{ margin: 0 }}>Slowly rotate the board through every orientation — roll it over, stand it on each edge, spin it flat. The three views should fill out into circles.</p>}
+          {mag.phase === 'running' && <StagePanel />}
           <canvas ref={cv} style={{ width: 780, height: 260, maxWidth: '100%', alignSelf: 'center' }} />
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}><Label>Coverage</Label><span className="mono small">{Math.round(mag.cov)}%</span></div>
-            <div style={{ height: 4, borderRadius: 2, background: 'var(--rule)', position: 'relative', overflow: 'hidden' }}><div style={{ position: 'absolute', inset: 0, width: `${mag.cov}%`, background: 'var(--signal)', transition: 'width var(--dur-base) var(--ease-out)' }} /></div>
-          </div>
           {mag.phase === 'done' && r && (
             <dl className="kv" style={{ margin: 0 }}>
               <dt>Offset</dt><dd>{r.off.map(v => fix(v, 2)).join(', ')} µT</dd>
@@ -198,12 +194,62 @@ function MagCalModal() {
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
             {mag.phase === 'running' && <>
               <button className="btn sm" onClick={() => device.send('mcancel')}>Cancel</button>
-              <button className="btn sm primary" disabled={mag.cov < 60} onClick={() => device.send('mstop')} title={mag.cov < 60 ? 'Keep rotating until coverage reaches 60%' : ''}>Finish</button>
+              <StageButtons />
             </>}
             {mag.phase !== 'running' && <button className="btn sm primary" onClick={() => device.closeMagCal()}>Close</button>}
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+function StagePanel() {
+  const mag = useDevice(s => s.magCal);
+  const i = mag.stage ?? 0, st = MAG_STAGES[i], bins = mag.bins ?? [];
+  const got = bins.filter(Boolean).length;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+        {MAG_STAGES.map((m, k) => <span key={k} className={`tag${k === i ? ' signal' : k < i ? ' solid' : ''}`}>{k + 1} · {m.title}</span>)}
+        <span className="tag" style={{ marginLeft: 'auto' }}>{mag.n} samples</span>
+      </div>
+      <p className="muted small" style={{ margin: 0 }}>{st.hint}</p>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <Ring bins={bins} active={!!mag.active} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <span className="mono small">{Math.round(got / bins.length * 100 || 0)}% of the turn</span>
+          <span className="faint small">{mag.active ? mag.paused ? 'Paused — nothing is being recorded.' : `Turning about ${'XYZ'[st.axis]} — keep going slowly.` : `Waiting for a steady turn about the ${'XYZ'[st.axis]} axis…`}</span>
+          <span className="faint small">{binsDone(bins) ? 'Full turn recorded — switch to the next stage.' : 'Move on whenever you have turned a full circle.'}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StageButtons() {
+  const mag = useDevice(s => s.magCal);
+  const i = mag.stage ?? 0, last = i === MAG_STAGES.length - 1, ok = binsDone(mag.bins);  // the ring is a guide only: you decide when to move on
+  return <>
+    <button className="btn sm ghost" onClick={() => device.magResetStage()} title="Clear what was recorded for this axis only">Reset {'XYZ'[MAG_STAGES[i].axis]}</button>
+    <button className="btn sm" onClick={() => device.magPause(!mag.paused)}>{mag.paused ? 'Resume' : 'Pause'}</button>
+    {i > 0 && <button className="btn sm ghost" onClick={() => device.magStage(-1)}>Back</button>}
+    {last
+      ? <button className="btn sm primary" onClick={() => device.send('mstop')}>Finish</button>
+      : <button className={`btn sm${ok ? ' primary' : ''}`} onClick={() => device.magStage(1)}>Next stage →</button>}
+  </>;
+}
+
+function Ring({ bins, active }: { bins: boolean[]; active: boolean }) {
+  const n = bins.length || 24, R = 40, r = 28;
+  return (
+    <svg width={96} height={96} viewBox="-48 -48 96 96" style={{ flex: 'none', opacity: active ? 1 : .55 }}>
+      {Array.from({ length: n }, (_, k) => {
+        const a0 = (k / n) * Math.PI * 2 - Math.PI / 2 + .03, a1 = ((k + 1) / n) * Math.PI * 2 - Math.PI / 2 - .03;
+        const p = (rad: number, a: number) => `${(Math.cos(a) * rad).toFixed(2)},${(Math.sin(a) * rad).toFixed(2)}`;
+        return <path key={k} d={`M${p(r, a0)} L${p(R, a0)} A${R},${R} 0 0 1 ${p(R, a1)} L${p(r, a1)} A${r},${r} 0 0 0 ${p(r, a0)}Z`}
+          fill={bins[k] ? 'var(--signal)' : 'var(--rule)'} />;
+      })}
+    </svg>
   );
 }

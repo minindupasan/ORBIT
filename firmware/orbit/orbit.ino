@@ -566,10 +566,12 @@ static void gyroCalFeed() {
 // Offsets/scales come from the min/max envelope. The axis mapping is the proper rotation
 // (one of 24) that makes the angle between gravity and the field constant — that angle
 // is the local magnetic dip and doesn't depend on how the board is held.
-static const uint16_t MCAL_N = 1000;
+static const uint16_t MCAL_N = 1500;
 static float calM[MCAL_N][3], calA[MCAL_N][3];
+static uint8_t calTag[MCAL_N];      // which guided stage (axis) each sample belongs to
 static uint16_t mCalCount;
-static bool mCalRun;
+static bool mCalRun, mCalPause;
+static uint8_t mCalStage;
 static float mMin[3], mMax[3];
 static uint32_t mCalReport;
 static int8_t rots[24][3];
@@ -631,13 +633,13 @@ static int magCoverage() {
 
 static void magCalStart() {
   if (!mmcOk) { Serial.println(F("#MAGCAL,FAIL,magnetometer not responding")); return; }
-  mCalRun = true; mCalCount = 0; mCalReport = millis();
+  mCalRun = true; mCalPause = false; mCalStage = 0; mCalCount = 0; mCalReport = millis();
   for (int i = 0; i < 3; i++) { mMin[i] = 1e9f; mMax[i] = -1e9f; }
   Serial.println(F("#MAGCAL,START"));
 }
 
 static void magCalFeed() {
-  if (mCalCount >= MCAL_N) return;
+  if (mCalPause || mCalCount >= MCAL_N) return;
   if (mCalCount > 0) {                       // skip near-duplicates (board held still)
     const float *l = calM[mCalCount - 1];
     float d = fabsf(l[0] - magPkg[0]) + fabsf(l[1] - magPkg[1]) + fabsf(l[2] - magPkg[2]);
@@ -648,10 +650,24 @@ static void magCalFeed() {
   for (int i = 0; i < 3; i++) {
     calM[mCalCount][i] = magPkg[i];
     calA[mCalCount][i] = accLP[i] / an;
+    calTag[mCalCount] = mCalStage;
     mMin[i] = fminf(mMin[i], magPkg[i]);
     mMax[i] = fmaxf(mMax[i], magPkg[i]);
   }
   mCalCount++;
+}
+
+// Drop every sample recorded in one stage (axis) and rebuild the envelope from the rest.
+static void magCalResetStage(uint8_t st) {
+  uint16_t w = 0;
+  for (int i = 0; i < 3; i++) { mMin[i] = 1e9f; mMax[i] = -1e9f; }
+  for (uint16_t k = 0; k < mCalCount; k++) {
+    if (calTag[k] == st) continue;
+    if (w != k) { memcpy(calM[w], calM[k], sizeof calM[0]); memcpy(calA[w], calA[k], sizeof calA[0]); calTag[w] = calTag[k]; }
+    for (int i = 0; i < 3; i++) { mMin[i] = fminf(mMin[i], calM[w][i]); mMax[i] = fmaxf(mMax[i], calM[w][i]); }
+    w++;
+  }
+  mCalCount = w;
 }
 
 static void magCalSolve() {
@@ -788,6 +804,7 @@ static void printHelp() {
   Serial.println(F("#  info            sensors, calibration, settings"));
   Serial.println(F("#  gcal            gyro bias calibration (keep still ~2 s)"));
   Serial.println(F("#  mcal | mstop    start / finish compass calibration (turn the board every way)"));
+  Serial.println(F("#  mpause | mresume | mstage N | mreset N   pause, switch axis stage, clear one stage"));
   Serial.println(F("#  mcancel         abandon compass calibration"));
   Serial.println(F("#  mag 0|1         compass in the fusion off / on"));
   Serial.println(F("#  magcal ox oy oz sx sy sz MAP   set compass calibration, e.g. ... +X+Y+Z"));
@@ -825,6 +842,10 @@ static void handleCommand(char *s) {
   else if (!strcmp(s, "gcal")) gyroCalStart();
   else if (!strcmp(s, "mcal")) magCalStart();
   else if (!strcmp(s, "mstop")) { if (mCalRun) magCalSolve(); else Serial.println(F("#ERR,mcal not running")); }
+  else if (!strcmp(s, "mpause")) { if (mCalRun) { mCalPause = true; Serial.println(F("#OK,mcal paused")); } }
+  else if (!strcmp(s, "mresume")) { if (mCalRun) { mCalPause = false; Serial.println(F("#OK,mcal recording")); } }
+  else if (!strcmp(s, "mstage") && arg) { if (mCalRun) { mCalStage = (uint8_t)atoi(arg); Serial.print(F("#OK,mcal stage=")); Serial.println(mCalStage); } }
+  else if (!strcmp(s, "mreset") && arg) { if (mCalRun) { magCalResetStage((uint8_t)atoi(arg)); Serial.print(F("#OK,mcal stage cleared, samples=")); Serial.println(mCalCount); } }
   else if (!strcmp(s, "mcancel")) { mCalRun = false; Serial.println(F("#MAGCAL,CANCELLED")); }
   else if (!strcmp(s, "mag") && arg) {
     mc.useMag = atoi(arg) != 0;

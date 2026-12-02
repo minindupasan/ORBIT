@@ -4,6 +4,7 @@
  * is an immutable snapshot that React subscribes to (throttled to ~8 Hz).
  */
 import { useSyncExternalStore } from 'react';
+import { BINS, SPIN_MIN, SPIN_SHARE, MAG_STAGES, emptyBins } from './magstages.ts';
 import { type Frame, type MagCalResult, type Vec3, parseLine } from './protocol.ts';
 import { History } from './history.ts';
 import { type LineSource } from './sources.ts';
@@ -21,7 +22,7 @@ export interface DeviceState {
   status: number;
   hasFrame: boolean;
   gyroCal: { phase: 'idle' | 'running' | 'moving' | 'done'; sd?: number; bias?: Vec3 };
-  magCal: { phase: 'idle' | 'running' | 'done' | 'fail'; n: number; cov: number; result?: MagCalResult; reason?: string };
+  magCal: { phase: 'idle' | 'running' | 'done' | 'fail'; n: number; cov: number; result?: MagCalResult; reason?: string; stage?: number; bins?: boolean[]; active?: boolean; paused?: boolean };
   lastMagCal: MagCalResult | null;   // persisted, used by the Code Builder
   console: ConsoleLine[];
   toasts: Toast[];
@@ -38,6 +39,9 @@ class Device {
   readonly history = new History(12000);   // ~2 min at 100 Hz
   latest: Frame | null = null;
   magCloud: Vec3[] = [];                   // raw field samples during compass calibration
+  magTags: number[] = [];                  // stage (axis) each sample was recorded in
+  private mAng = 0;                         // angle turned about the stage axis (deg)
+  private mT = 0;
 
   private state: DeviceState = {
     link: 'off', sourceLabel: '', info: null, rateHz: 0, status: 0, hasFrame: false,
@@ -129,7 +133,7 @@ class Device {
           this.latest = f;
           this.frames++;
           this.history.push(f, tNow);
-          if (this.state.magCal.phase === 'running') { this.magCloud.push([...f.mag] as Vec3); if (this.magCloud.length > 6000) this.magCloud.shift(); }
+          if (this.state.magCal.phase === 'running' && !this.state.magCal.paused) { this.keepMagPoint(f.mag); this.magStageFrame(f); }
           if (this.rec) this.rec.push(f.raw);
           this.frameSubs.forEach(fn => fn(f, tNow));
           if (!this.state.hasFrame) this.set({ hasFrame: true }, true);
@@ -148,7 +152,7 @@ class Device {
           break;
         case 'magcal':
           if (m.phase !== 'progress') this.log(line, m.phase === 'done' ? 'ok' : m.phase === 'fail' ? 'err' : '');
-          if (m.phase === 'start') { this.magCloud = []; this.set({ magCal: { phase: 'running', n: 0, cov: 0 } }, true); }
+          if (m.phase === 'start') { this.magCloud = []; this.magTags = []; this.mAng = 0; this.mT = 0; this.set({ magCal: { phase: 'running', n: 0, cov: 0, stage: 0, bins: emptyBins(), active: false } }, true); }
           else if (m.phase === 'progress') this.set({ magCal: { ...this.state.magCal, n: m.n ?? 0, cov: m.cov ?? 0 } });
           else if (m.phase === 'done' && m.result) {
             try { localStorage.setItem(MAGCAL_KEY, JSON.stringify(m.result)); } catch { /* private mode */ }
@@ -190,6 +194,59 @@ class Device {
     this.set({ recording: null }, true);
     if (!rows?.length) return null;
     return 't_ms,qw,qx,qy,qz,ax_g,ay_g,az_g,gx_dps,gy_dps,gz_dps,mx_uT,my_uT,mz_uT,pressure_hPa,baro_C,imu_C,alt_m,vz_ms,status\n' + rows.join('\n') + '\n';
+  }
+
+  /** Keep the whole cloud for the session; skip near-duplicates so it stays small. */
+  private keepMagPoint(m: Vec3) {
+    const c = this.magCloud, l = c[c.length - 1];
+    if (l && Math.hypot(m[0] - l[0], m[1] - l[1], m[2] - l[2]) < 0.6) return;
+    c.push([m[0], m[1], m[2]]);
+    this.magTags.push(this.state.magCal.stage ?? 0);
+    if (c.length > 40000) { c.splice(0, 8000); this.magTags.splice(0, 8000); }
+  }
+
+  private magStageFrame(f: Frame) {
+    const mc = this.state.magCal;
+    const st = MAG_STAGES[mc.stage ?? 0];
+    const dt = this.mT ? Math.min(0.1, Math.max(0, (f.t - this.mT) / 1000)) : 0;
+    this.mT = f.t;
+    // counts while the board is turning mostly about the stage axis (any orientation, no gravity needed)
+    const g = f.gyr, mag = Math.hypot(g[0], g[1], g[2]);
+    const active = mag > SPIN_MIN && Math.abs(g[st.axis]) > SPIN_SHARE * mag;
+    let bins = mc.bins ?? emptyBins();
+    if (active) {
+      this.mAng += g[st.axis] * dt;
+      const i = ((Math.floor((this.mAng % 360 + 360) % 360 / (360 / BINS))) % BINS + BINS) % BINS;
+      if (!bins[i]) { bins = bins.slice(); bins[i] = true; }
+    }
+    if (bins !== mc.bins || active !== mc.active) this.set({ magCal: { ...mc, bins, active } });
+  }
+
+  /** Move to another calibration stage (manual). */
+  magStage(delta: number) {
+    const mc = this.state.magCal;
+    const stage = Math.min(MAG_STAGES.length - 1, Math.max(0, (mc.stage ?? 0) + delta));
+    this.mAng = 0; this.mT = 0;
+    this.send(`mstage ${stage}`);
+    this.set({ magCal: { ...mc, stage, bins: emptyBins(), active: false } }, true);
+  }
+
+  /** Pause / resume recording (the board stops adding samples too). */
+  magPause(on: boolean) {
+    this.send(on ? 'mpause' : 'mresume');
+    this.mT = 0;
+    this.set({ magCal: { ...this.state.magCal, paused: on, active: false } }, true);
+  }
+
+  /** Throw away everything recorded for the current axis stage and start that stage again. */
+  magResetStage() {
+    const mc = this.state.magCal, st = mc.stage ?? 0;
+    this.send(`mreset ${st}`);
+    const keep = this.magTags.map(t => t !== st);
+    this.magCloud = this.magCloud.filter((_, i) => keep[i]);
+    this.magTags = this.magTags.filter((_, i) => keep[i]);
+    this.mAng = 0; this.mT = 0;
+    this.set({ magCal: { ...mc, bins: emptyBins(), active: false } }, true);
   }
 
   closeMagCal() { this.set({ magCal: { phase: 'idle', n: 0, cov: 0 } }, true); }
