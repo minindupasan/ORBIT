@@ -10,3 +10,13 @@ _autosave-*
 # OS / tools
 .DS_Store
 .claude/settings.local.json
+
+# Arduino build output
+build/
+*.ino.bin
+*.ino.elf
+*.ino.hex
+*.ino.map
+
+# Claude Code local state and worktrees
+.claude/
