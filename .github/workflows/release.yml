@@ -69,6 +69,6 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: ORBIT Studio ${{ github.ref_name }}
           releaseBody: See the assets below to download ORBIT Studio for your platform.
-          releaseDraft: true
+          releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
