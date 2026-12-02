@@ -508,7 +508,7 @@
 		(uuid "0513a24f-f7d0-4021-8842-e1874f0cd1c8")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/components/10DOF-IMU.3dshapes/MMC5983MA_LGA-16_3x3mm.step"
+	(model "${KIPRJMOD}/components/ORBIT.3dshapes/MMC5983MA_LGA-16_3x3mm.step"
 		(offset
 			(xyz 0 0 0)
 		)

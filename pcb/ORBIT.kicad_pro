@@ -523,7 +523,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "10DOF-IMU.kicad_pro",
+    "filename": "ORBIT.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -876,7 +876,7 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "10DOF-IMU.kicad_sch",
+        "filename": "ORBIT.kicad_sch",
         "name": "Root",
         "uuid": "c47765fc-3538-4bf8-a8f8-ef86b3d25998"
       }

@@ -2,7 +2,7 @@
 (symbol "ICM-45686" (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (duplicate_pin_numbers_are_jumpers no)
 (property "Reference" "U" (at -17.78 13.97 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Value" "ICM-45686" (at -17.78 -13.97 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Footprint" "10DOF-IMU:ICM-45686_LGA-14_3x2.5mm_P0.5mm" (at 0 -17.78 0) (hide yes) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27) (italic yes))))
+(property "Footprint" "ORBIT:ICM-45686_LGA-14_3x2.5mm_P0.5mm" (at 0 -17.78 0) (hide yes) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27) (italic yes))))
 (property "Datasheet" "https://invensense.tdk.com/wp-content/uploads/documentation/DS-000577_ICM-45686.pdf" (at 0 0 0) (hide yes) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
 (property "Description" "6-axis IMU, ±32 g accel, ±4000 dps gyro, I2C/I3C/SPI, LGA-14 2.5x3 mm" (at 0 0 0) (hide yes) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
 (property "LCSC" "C22459454" (at 0 0 0) (hide yes) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))

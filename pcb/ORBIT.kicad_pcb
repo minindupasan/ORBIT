@@ -126,7 +126,7 @@
 			(outputdirectory "")
 		)
 	)
-	(footprint "10DOF-IMU:MMC5983MA_MEM"
+	(footprint "ORBIT:MMC5983MA_MEM"
 		(layer "F.Cu")
 		(uuid "0893ecdc-65aa-4941-9e63-6988ea6a0181")
 		(at 141.626599 94.2852)
@@ -193,7 +193,7 @@
 		(property ki_fp_filters "MMC5983MA_MEM")
 		(path "/04c66228-c5da-4ad6-ae24-5637e74c437b")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -700,7 +700,7 @@
 			(uuid "5a4c99dc-fa12-410d-a454-8cedd3779754")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/components/10DOF-IMU.3dshapes/MMC5983MA_LGA-16_3x3mm.step"
+		(model "${KIPRJMOD}/components/ORBIT.3dshapes/MMC5983MA_LGA-16_3x3mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -779,7 +779,7 @@
 		(property ki_fp_filters "SOT?23*")
 		(path "/eea00b63-4514-42fd-915c-d94e183705a4")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1254,7 +1254,7 @@
 		(property ki_fp_filters "*SOT?23*")
 		(path "/15f0bf8b-0bca-4264-b2ec-6d6546a380ef")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1529,7 +1529,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/ceeded00-9efa-4654-baa3-c7ab34e42cbe")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1674,7 +1674,7 @@
 			)
 		)
 	)
-	(footprint "10DOF-IMU:QFN10_BMP581_BOS"
+	(footprint "ORBIT:QFN10_BMP581_BOS"
 		(layer "F.Cu")
 		(uuid "59cccf9b-6570-4419-add2-5dc65cb6a382")
 		(at 143.064249 84.48825)
@@ -1742,7 +1742,7 @@
 		(property ki_fp_filters "QFN10_BMP581_BOS QFN10_BMP581_BOS-M QFN10_BMP581_BOS-L")
 		(path "/677f162a-017a-4978-b427-8ee5bf931a2c")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2010,7 +2010,7 @@
 			(uuid "33d93539-d1c1-426e-9086-4bb0c855dcbb")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/components/10DOF-IMU.3dshapes/BMP581_LGA-10_2x2mm.step"
+		(model "${KIPRJMOD}/components/ORBIT.3dshapes/BMP581_LGA-10_2x2mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -2090,7 +2090,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/42e1098f-4dfe-47d9-8ec3-c18f1c79ce82")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2303,7 +2303,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/f7cc7d63-1e3d-49fa-8915-dc453f5cae10")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2516,7 +2516,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/65b32b50-5fb8-40d7-a4c0-24bdeba9dc8e")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2729,7 +2729,7 @@
 		(property ki_fp_filters "R_*")
 		(path "/634e483c-abb1-4697-aa1e-e296f5399e93")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2929,7 +2929,7 @@
 		(property ki_fp_filters "MountingHole*Pad*")
 		(path "/355e9fbd-18f3-45dc-9f53-7893209f525a")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -3046,7 +3046,7 @@
 		(property ki_fp_filters "R_*")
 		(path "/2c436bff-81b6-473c-a5cc-c9d5ca48f13d")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3259,7 +3259,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/088da88a-a734-4024-b0b7-65b1c1649cc5")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3471,7 +3471,7 @@
 		(property ki_fp_filters "SOT?23*")
 		(path "/5ef7f70c-a1ae-4d0c-836c-9a28f5205c28")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3710,7 +3710,7 @@
 		(property ki_fp_filters "MountingHole*Pad*")
 		(path "/8603312e-9cb2-460b-9c48-cc671511a642")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -3814,7 +3814,7 @@
 		(property ki_fp_filters "Connector*:*_1x??_*")
 		(path "/6d36c480-47b9-4346-9ea0-ab1d53ddaef6")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr through_hole exclude_from_pos_files exclude_from_bom dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4114,7 +4114,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/48aed429-fb96-4c79-a3d0-93f80298ba72")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4327,7 +4327,7 @@
 		(property ki_fp_filters "R_*")
 		(path "/eca6e68c-a448-4801-90a2-c2ee542e7969")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4540,7 +4540,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/98c13263-5017-484c-b1ae-f4d67f80df9f")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4753,7 +4753,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/afc9ddcc-e3ac-427a-8597-50b10795dc1c")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4966,7 +4966,7 @@
 		(property ki_fp_filters "R_*")
 		(path "/4f0c47f0-a9dd-41e8-9863-70c0e680e0bb")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -5179,7 +5179,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/a97dfcf6-0849-4c66-a6c5-c17a624b166c")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -5324,7 +5324,7 @@
 			)
 		)
 	)
-	(footprint "10DOF-IMU:ICM-45686_LGA-14_3x2.5mm_P0.5mm"
+	(footprint "ORBIT:ICM-45686_LGA-14_3x2.5mm_P0.5mm"
 		(layer "F.Cu")
 		(uuid "fc19b8ee-687e-4c83-b7ba-33fcebd4aa7a")
 		(at 142.693995 89.3 90)
@@ -5392,7 +5392,7 @@
 		(property ki_fp_filters "*LGA-14*3x2.5mm*P0.5mm*LayoutBorder3x4y*")
 		(path "/71cd8b87-3a9f-4952-9cac-da56bf599b58")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -5813,7 +5813,7 @@
 			(uuid "a07ab1f1-20a8-40f3-96f4-34276ad910d5")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/components/10DOF-IMU.3dshapes/ICM-45686_LGA-14_3x2.5mm.step"
+		(model "${KIPRJMOD}/components/ORBIT.3dshapes/ICM-45686_LGA-14_3x2.5mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -5825,7 +5825,7 @@
 			)
 		)
 	)
-	(footprint "10DOF-IMU:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm_NetTie"
+	(footprint "ORBIT:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm_NetTie"
 		(layer "B.Cu")
 		(uuid "38ccea8a-3f59-4bf5-953b-e94016911453")
 		(at 138.3284 89.3 -90)
@@ -5884,7 +5884,7 @@
 		(property ki_fp_filters "SolderJumper*Bridged*")
 		(path "/1a6fe80e-e6f5-4b55-8c49-3adf7e148897")
 		(sheetname "/")
-		(sheetfile "10DOF-IMU.kicad_sch")
+		(sheetfile "ORBIT.kicad_sch")
 		(attr exclude_from_bom)
 		(net_tie_pad_groups "1, 2")
 		(duplicate_pad_numbers_are_jumpers no)

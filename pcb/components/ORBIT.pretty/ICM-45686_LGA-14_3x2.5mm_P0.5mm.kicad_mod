@@ -427,7 +427,7 @@
 		(uuid "814a470a-2778-474c-9542-b6f3f3f09906")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/components/10DOF-IMU.3dshapes/ICM-45686_LGA-14_3x2.5mm.step"
+	(model "${KIPRJMOD}/components/ORBIT.3dshapes/ICM-45686_LGA-14_3x2.5mm.step"
 		(offset
 			(xyz 0 0 0)
 		)

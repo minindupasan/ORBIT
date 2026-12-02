@@ -5,7 +5,7 @@
 	(uuid "c47765fc-3538-4bf8-a8f8-ef86b3d25998")
 	(paper "A4")
 	(lib_symbols
-		(symbol "10DOF-IMU:ICM-45686"
+		(symbol "ORBIT:ICM-45686"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -33,7 +33,7 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "10DOF-IMU:ICM-45686_LGA-14_3x2.5mm_P0.5mm"
+			(property "Footprint" "ORBIT:ICM-45686_LGA-14_3x2.5mm_P0.5mm"
 				(at 0 -17.78 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1498,7 +1498,7 @@
 					)
 				)
 			)
-			(property "Footprint" "10DOF-IMU:MMC5983MA_MEM"
+			(property "Footprint" "ORBIT:MMC5983MA_MEM"
 				(at -35.56 7.62 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -4279,7 +4279,7 @@
 			(uuid "65d9cffd-8a6a-45f5-82f4-848f35f6bc61")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR013")
 					(unit 1)
@@ -4357,7 +4357,7 @@
 			(uuid "97327934-6f37-452c-bfc7-8637478b7c5f")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#FLG01")
 					(unit 1)
@@ -4434,7 +4434,7 @@
 			(uuid "8dcced48-2bc9-4c6b-963a-c153761e6422")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR03")
 					(unit 1)
@@ -4474,7 +4474,7 @@
 				)
 			)
 		)
-		(property "Footprint" "10DOF-IMU:MMC5983MA_MEM"
+		(property "Footprint" "ORBIT:MMC5983MA_MEM"
 			(at 153.67 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -4569,7 +4569,7 @@
 			(uuid "fa799f51-effb-4968-beea-21abb46361e3")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "U4")
 					(unit 1)
@@ -4661,7 +4661,7 @@
 			(uuid "6c77d85d-9495-4e1a-896f-0e5f21657875")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "C8")
 					(unit 1)
@@ -4738,7 +4738,7 @@
 			(uuid "a64caedc-bacf-4dd7-8e63-3746a90c2aa3")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR02")
 					(unit 1)
@@ -4838,7 +4838,7 @@
 			(uuid "938aec82-9116-4b74-8c77-8446fefc3e37")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "U3")
 					(unit 1)
@@ -4878,7 +4878,7 @@
 				)
 			)
 		)
-		(property "Footprint" "10DOF-IMU:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm_NetTie"
+		(property "Footprint" "ORBIT:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm_NetTie"
 			(at 227.33 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -4918,7 +4918,7 @@
 			(uuid "63d8cc39-b8bf-47fe-acdf-77ecc7af43d1")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "JP1")
 					(unit 1)
@@ -4995,7 +4995,7 @@
 			(uuid "2d11cc33-a0a2-4555-8d35-f789f89643c6")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR012")
 					(unit 1)
@@ -5088,7 +5088,7 @@
 			(uuid "6259e148-2a66-40bf-8bcb-7cde10cbc7aa")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "R4")
 					(unit 1)
@@ -5168,7 +5168,7 @@
 			(uuid "506843b5-9d78-49cb-a276-85a2fa7c4199")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "H2")
 					(unit 1)
@@ -5245,7 +5245,7 @@
 			(uuid "cfc96f60-a0ee-42eb-a623-c66d5bf65d1a")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR016")
 					(unit 1)
@@ -5322,7 +5322,7 @@
 			(uuid "67d04ed3-ff7d-4469-ab6c-9c65f17fbc7f")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR018")
 					(unit 1)
@@ -5415,7 +5415,7 @@
 			(uuid "6ed44e54-b292-4948-86c6-8993a4d4dd2c")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "C6")
 					(unit 1)
@@ -5492,7 +5492,7 @@
 			(uuid "0eb51eb3-ab6c-43d8-b217-bcda1425317e")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR021")
 					(unit 1)
@@ -5585,7 +5585,7 @@
 			(uuid "b1ce367a-1aac-41db-898d-e8c85e6ea582")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "C4")
 					(unit 1)
@@ -5678,7 +5678,7 @@
 			(uuid "9fe5d0c1-7e48-4701-a054-6ba7ee2551cb")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "R1")
 					(unit 1)
@@ -5755,7 +5755,7 @@
 			(uuid "14571496-baa7-4839-a89c-39e3e5905ba7")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR014")
 					(unit 1)
@@ -5832,7 +5832,7 @@
 			(uuid "636e01d2-9c6e-4ebc-8685-0d124831328d")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR01")
 					(unit 1)
@@ -5930,7 +5930,7 @@
 			(uuid "0bbafb8a-9af9-4e97-b895-60801640c1fc")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "Q2")
 					(unit 1)
@@ -6007,7 +6007,7 @@
 			(uuid "b930f4de-0ca7-45a9-91ee-6ffb3fd49467")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR022")
 					(unit 1)
@@ -6099,7 +6099,7 @@
 			(uuid "e581a928-31c8-40b6-b992-70169efac28a")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "R3")
 					(unit 1)
@@ -6192,7 +6192,7 @@
 			(uuid "da506615-cbfa-41da-9429-7aa5ea248f08")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "C1")
 					(unit 1)
@@ -6232,7 +6232,7 @@
 				)
 			)
 		)
-		(property "Footprint" "10DOF-IMU:QFN10_BMP581_BOS"
+		(property "Footprint" "ORBIT:QFN10_BMP581_BOS"
 			(at 93.98 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -6309,7 +6309,7 @@
 			(uuid "05cd9936-bade-4965-ab4f-5ac73a702357")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "U1")
 					(unit 1)
@@ -6398,7 +6398,7 @@
 			(uuid "7d7d19fe-9e64-481d-9dc1-c6185243f462")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "J1")
 					(unit 1)
@@ -6407,7 +6407,7 @@
 		)
 	)
 	(symbol
-		(lib_id "10DOF-IMU:ICM-45686")
+		(lib_id "ORBIT:ICM-45686")
 		(at 102.87 78.74 0)
 		(unit 1)
 		(body_style 1)
@@ -6439,7 +6439,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "10DOF-IMU:ICM-45686_LGA-14_3x2.5mm_P0.5mm"
+		(property "Footprint" "ORBIT:ICM-45686_LGA-14_3x2.5mm_P0.5mm"
 			(at 102.87 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -6527,7 +6527,7 @@
 			(uuid "d0453d9d-bed7-4831-b106-801d81592778")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "U2")
 					(unit 1)
@@ -6607,7 +6607,7 @@
 			(uuid "d0667997-d8c8-4032-9c58-00a9827a7cc7")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "H1")
 					(unit 1)
@@ -6684,7 +6684,7 @@
 			(uuid "caee0f03-b6de-40b3-afc6-aea67f9dbf24")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR08")
 					(unit 1)
@@ -6777,7 +6777,7 @@
 			(uuid "286947b4-3cff-4cd3-8f0d-e000a08382db")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "C9")
 					(unit 1)
@@ -6870,7 +6870,7 @@
 			(uuid "a31a6ae8-7f9d-498c-8bff-502e3cbb0416")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "C3")
 					(unit 1)
@@ -6947,7 +6947,7 @@
 			(uuid "2f2bd04a-31ca-4293-be92-6b3976c81e31")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR09")
 					(unit 1)
@@ -7039,7 +7039,7 @@
 			(uuid "1acf6cfd-b1b2-4359-9710-a2c48eae5d4f")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "C5")
 					(unit 1)
@@ -7116,7 +7116,7 @@
 			(uuid "20ab34f4-cd66-4a4c-9327-9626193118b5")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR010")
 					(unit 1)
@@ -7193,7 +7193,7 @@
 			(uuid "7f65ad5a-d51f-4f4f-8144-3e0afc93c991")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR011")
 					(unit 1)
@@ -7270,7 +7270,7 @@
 			(uuid "ead240b0-5cdc-40f0-8fd8-b4874f4c5a06")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR015")
 					(unit 1)
@@ -7348,7 +7348,7 @@
 			(uuid "ecd628c0-4f80-406e-afae-61fb0c887e09")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR05")
 					(unit 1)
@@ -7440,7 +7440,7 @@
 			(uuid "f7e5b1db-2484-496c-bb70-2200e39e9945")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "C2")
 					(unit 1)
@@ -7517,7 +7517,7 @@
 			(uuid "ae5e6737-5f30-4c5a-a26c-cf8d2b349cb4")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR020")
 					(unit 1)
@@ -7610,7 +7610,7 @@
 			(uuid "94c9e895-f0b4-4a6e-a005-559da08a5a79")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "R5")
 					(unit 1)
@@ -7708,7 +7708,7 @@
 			(uuid "b3bebd10-9e25-4dbc-9e15-b155ff0dace2")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "Q1")
 					(unit 1)
@@ -7785,7 +7785,7 @@
 			(uuid "c40b5486-a582-4028-8394-1d7ad29764cd")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR017")
 					(unit 1)
@@ -7862,7 +7862,7 @@
 			(uuid "f4795274-ea86-4dfc-b0ee-ed78b03b08ac")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR019")
 					(unit 1)
@@ -7939,7 +7939,7 @@
 			(uuid "67df21b1-35d6-4013-a444-51767cf733e6")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR024")
 					(unit 1)
@@ -8031,7 +8031,7 @@
 			(uuid "def5a8b0-fd12-436a-a3e5-0873b94bdc5b")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "C7")
 					(unit 1)
@@ -8108,7 +8108,7 @@
 			(uuid "a4473281-71ea-4e48-a9e9-7540e8e8010c")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR023")
 					(unit 1)
@@ -8185,7 +8185,7 @@
 			(uuid "a9e04235-fd69-42ca-8361-97eef27bf243")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR07")
 					(unit 1)
@@ -8262,7 +8262,7 @@
 			(uuid "7eefd21c-d53b-488c-a92d-fcfdeaa6229b")
 		)
 		(instances
-			(project "10DOF-IMU"
+			(project "ORBIT"
 				(path "/c47765fc-3538-4bf8-a8f8-ef86b3d25998"
 					(reference "#PWR06")
 					(unit 1)

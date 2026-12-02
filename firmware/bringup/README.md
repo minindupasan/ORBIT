@@ -1,4 +1,4 @@
-# 10DOF IMU breakout — bring-up procedure
+# ORBIT breakout — bring-up procedure
 
 The reference designators below come from the **schematic/PCB**. They are not the same as
 the provisional ones in `BOM.md`:

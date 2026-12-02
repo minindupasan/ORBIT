@@ -20,3 +20,11 @@ build/
 
 # Claude Code local state and worktrees
 .claude/
+
+# Vendor import sources (Ultra Librarian / EasyEDA exports): third-party terms, not redistributed
+pcb/components/ul_*/
+pcb/components/JLC2KiCad_lib/
+
+# Manufacturer datasheets: copyrighted, download from the manufacturer
+pcb/datasheets/
+*.pdf

@@ -12,7 +12,18 @@ BMP581 barometer on one I²C bus.
 
 ## Quick start
 
-- **PCB:** open `pcb/10DOF-IMU.kicad_pro` in KiCad 10.
+- **PCB:** open `pcb/ORBIT.kicad_pro` in KiCad 10.
 - **Firmware:** see [`firmware/README.md`](firmware/README.md).
 - **Studio (browser):** `pnpm --dir studio install && pnpm --dir studio dev`, then open http://localhost:1420 in Chrome or Edge.
 - **Studio (desktop):** install Rust (`rustup default stable`), then `pnpm --dir studio tauri dev`.
+
+## License
+
+ORBIT is open source hardware and software, and you are free to build, modify and sell it.
+
+- Hardware (`pcb/`): [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt)
+- Software (`firmware/`, `studio/`, `visualizer/`): [Apache-2.0](LICENSE)
+- Documentation: [CC-BY-4.0](LICENSES/CC-BY-4.0.txt)
+
+Details are in [LICENSING.md](LICENSING.md). The ORBIT name and logo are not licensed; see [TRADEMARK.md](TRADEMARK.md).
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).

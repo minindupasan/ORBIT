@@ -1,5 +1,5 @@
 /*
- * 10DOF IMU breakout — bring-up test
+ * ORBIT breakout — bring-up test
  *
  * Target: STM32F407VET6 "STM32F4VE" board, Arduino STM32duino core
  *         (also builds on AVR / ESP32 for a quick cross-check).
@@ -531,7 +531,7 @@ static void runAllTests() {
   icmOk = mmcOk = bmpOk = false;
 
   Serial.println(F("\n=============================================="));
-  Serial.println(F(" 10DOF IMU breakout - bring-up test"));
+  Serial.println(F(" ORBIT breakout - bring-up test"));
   Serial.println(F(" Keep the board flat and still, away from magnets"));
   Serial.println(F("=============================================="));
 

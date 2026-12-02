@@ -1,4 +1,4 @@
-# 10DOF IMU Breakout — Final BOM (I²C only)
+# ORBIT — Final BOM (I²C only)
 
 Rev A · 2026-09-25 · All LCSC part numbers verified on lcsc.com.
 Designators are provisional until the schematic is drawn.

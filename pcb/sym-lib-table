@@ -1,4 +1,4 @@
 (sym_lib_table
   (version 7)
-  (lib (name "10DOF-IMU")(type "KiCad")(uri "${KIPRJMOD}/components/10DOF-IMU.kicad_sym")(options "")(descr "Project symbols"))
+  (lib (name "ORBIT")(type "KiCad")(uri "${KIPRJMOD}/components/ORBIT.kicad_sym")(options "")(descr "Project symbols"))
 )
